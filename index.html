@@ -678,14 +678,35 @@
         alert("Không có dữ liệu nào để xuất Excel!");
         return;
       }
-      const exportRows = currentFilteredRecords.map((r, index) => ({
-        "STT": index + 1, "Mã Ticket (ID)": r.id, "Thời điểm tạo": r.created_at, "Ngày tạo": r.date,
-        "Tháng": r.month, "Tuần": getIsoWeekInfo(r).key, "Domain": r.domain, "Kênh": r.channel, "Trạng thái": r.status,
-        "Team": r.team, "Người xử lý": r.assignee, "Độ ưu tiên": r.priority,
-        "Nhóm loại yêu cầu": r.req_group, "Loại yêu cầu": r.req_type,
-        "Ngày triển khai": r.deployed_at, "Tổng thời gian xử lý": r.duration_str,
-        "Số giờ xử lý": r.duration_hours, "Hạn xử lý (SLA)": r.due_at, "Đánh giá SLA": r.sla_status
-      }));
+      const exportRows = currentFilteredRecords.map((r, index) => {
+        // Ưu tiên lấy đúng giá trị "Số ngày xử lý" từ Sheet nếu Apps Script có đẩy lên,
+        // nếu chưa có thì tự tính từ số giờ xử lý (làm tròn lên theo ngày, tối thiểu 1 ngày)
+        const processingDays = r.processing_days !== undefined && r.processing_days !== ""
+          ? r.processing_days
+          : Math.max(1, Math.ceil((Number(r.duration_hours) || 0) / 24));
+
+        return {
+          "STT": index + 1,
+          "Mã Ticket (ID)": r.id,
+          "Thời điểm tạo": r.created_at,
+          "Ngày tạo": r.date,
+          "Tháng": r.month,
+          "Tuần": getIsoWeekInfo(r).key,
+          "Domain": r.domain,
+          "Kênh": r.channel,
+          "Trạng thái": r.status,
+          "Team": r.team,
+          "Người xử lý": r.assignee,
+          "Độ ưu tiên": r.priority,
+          "Nhóm loại yêu cầu": r.req_group,
+          "Loại yêu cầu": r.req_type,
+          "Ngày triển khai": r.deployed_at,
+          "Tổng thời gian xử lý": r.duration_str,
+          "Số ngày xử lý": processingDays,
+          "Hạn xử lý (SLA)": r.due_at,
+          "Đánh giá SLA": r.sla_status
+        };
+      });
       const worksheet = XLSX.utils.json_to_sheet(exportRows);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, `Report_${appliedFilters.year}`);
