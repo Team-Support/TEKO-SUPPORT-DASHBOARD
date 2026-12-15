@@ -319,8 +319,23 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
     const db = getDatabase(app);
+
+    // Tạo mới GoogleAuthProvider mỗi lần đăng nhập để luôn bật hộp thoại chọn danh sách tài khoản
+    function createFreshGoogleProvider() {
+      const p = new GoogleAuthProvider();
+      p.setCustomParameters({
+        prompt: "select_account"
+      });
+      return p;
+    }
+
+    // Quản lý phiên đăng nhập theo ngày (qua 00:00 sang ngày mới bắt đăng nhập lại)
+    const LOGIN_DATE_KEY = "teko_dashboard_login_date";
+    const getTodayKey = () => {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    };
 
     let allReportsByYear = {};
     let currentFilteredRecords = [];
@@ -380,31 +395,63 @@
     const dashboardApp = document.getElementById("dashboardApp");
     const loginErrorMsg = document.getElementById("loginErrorMsg");
 
+    // Đăng xuất sạch phiên để lần đăng nhập kế tiếp luôn hiện danh sách chọn tài khoản
+    async function clearSessionAndSignOut(message = "") {
+      if (dbListenerRef) { off(dbListenerRef); dbListenerRef = null; }
+      localStorage.removeItem(LOGIN_DATE_KEY);
+      sessionStorage.clear();
+      try {
+        await signOut(auth);
+      } catch (e) {
+        console.warn("SignOut warning:", e);
+      }
+      if (message) {
+        loginErrorMsg.textContent = message;
+        loginErrorMsg.classList.remove("hidden");
+      }
+    }
+
     document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
       loginErrorMsg.classList.add("hidden");
       try {
-        await signInWithPopup(auth, provider);
+        // Đảm bảo không còn trạng thái auth cũ trước khi gọi popup chọn tài khoản
+        if (auth.currentUser) {
+          await signOut(auth);
+        }
+        localStorage.setItem(LOGIN_DATE_KEY, getTodayKey());
+        await signInWithPopup(auth, createFreshGoogleProvider());
       } catch (err) {
+        localStorage.removeItem(LOGIN_DATE_KEY);
         loginErrorMsg.textContent = "Đăng nhập thất bại: " + err.message;
         loginErrorMsg.classList.remove("hidden");
       }
     });
 
     document.getElementById("btnLogout").addEventListener("click", async () => {
-      if (dbListenerRef) { off(dbListenerRef); dbListenerRef = null; }
-      await signOut(auth);
+      loginErrorMsg.classList.add("hidden");
+      await clearSessionAndSignOut();
     });
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       if (user) {
+        const savedDate = localStorage.getItem(LOGIN_DATE_KEY);
+        const today = getTodayKey();
+
+        // Nếu đã bước qua ngày mới (khác ngày đăng nhập lưu trước đó) -> Bắt đăng nhập lại
+        if (savedDate && savedDate !== today) {
+          await clearSessionAndSignOut("Phiên đăng nhập đã hết hạn sang ngày mới. Vui lòng chọn tài khoản để đăng nhập lại.");
+          return;
+        }
+        if (!savedDate) {
+          localStorage.setItem(LOGIN_DATE_KEY, today);
+        }
+
         const emailLower = (user.email || "").toLowerCase();
         const matchDomain = ALLOWED_DOMAINS.some(d => emailLower.endsWith(d.toLowerCase()));
         const matchVip = VIP_EMAILS.some(e => emailLower === e.toLowerCase());
 
         if (!matchDomain && !matchVip) {
-          loginErrorMsg.textContent = `Tài khoản ${user.email} chưa được cấp quyền truy cập báo cáo này.`;
-          loginErrorMsg.classList.remove("hidden");
-          signOut(auth);
+          await clearSessionAndSignOut(`Tài khoản ${user.email} chưa được cấp quyền truy cập báo cáo này.`);
           return;
         }
 
@@ -427,6 +474,14 @@
       }
     });
 
+    // Tự động kiểm tra mỗi 1 phút: nếu user đang mở tab xuyên đêm qua 00:00 -> tự đẩy ra màn hình đăng nhập
+    setInterval(async () => {
+      const savedDate = localStorage.getItem(LOGIN_DATE_KEY);
+      if (auth.currentUser && savedDate && savedDate !== getTodayKey()) {
+        await clearSessionAndSignOut("Đã qua ngày mới (00:00). Vui lòng chọn tài khoản để tiếp tục phiên làm việc.");
+      }
+    }, 60 * 1000);
+
     function startRealtimeListener() {
       if (dbListenerRef) return;
       dbListenerRef = ref(db, "reports");
@@ -444,6 +499,7 @@
 
         const yearSelect = document.getElementById("filterYear");
         const currentSelectedYear = yearSelect.value;
+        // Sắp xếp năm cũ ở trên, năm mới ở dưới (VD: 2026 -> 2027)
         const years = Object.keys(allReportsByYear).sort();
 
         yearSelect.innerHTML = years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
