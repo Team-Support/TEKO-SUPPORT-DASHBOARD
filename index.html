@@ -3,27 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Báo Cáo Sản Lượng & SLA Real-Time</title>
+  <title>SLA & Ticket Analytics</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f1f5f9; }
     .card { background: #ffffff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    #sidebarFilter { transition: all 0.25s ease-in-out; }
+    #sidebarFilter.collapsed {
+      width: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      opacity: 0;
+    }
   </style>
 </head>
 <body class="text-slate-800">
 
-  <div class="min-h-screen flex flex-col lg:flex-row">
+  <!-- MÀN HÌNH ĐĂNG NHẬP GOOGLE -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-slate-900 px-4">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl font-bold mx-auto shadow-md">
+        📊
+      </div>
+      <h1 class="text-xl font-bold text-slate-800 mt-4">SLA & Ticket Analytics</h1>
+      <p class="text-sm text-slate-500 mt-1">Đăng nhập bằng tài khoản nội bộ được cấp quyền để xem báo cáo</p>
+
+      <button
+        id="btnGoogleLogin"
+        type="button"
+        class="mt-6 w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-4 border border-slate-300 rounded-xl shadow-sm transition"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+        </svg>
+        <span>Đăng nhập với Google</span>
+      </button>
+
+      <p id="loginErrorMsg" class="hidden mt-4 text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></p>
+    </div>
+  </div>
+
+  <!-- GIAO DIỆN DASHBOARD CHÍNH -->
+  <div id="dashboardApp" class="hidden min-h-screen flex flex-col lg:flex-row">
     <!-- SIDEBAR & BỘ LỌC -->
-    <aside class="w-full lg:w-72 bg-slate-900 text-white flex-shrink-0 p-5 flex flex-col justify-between">
+    <aside id="sidebarFilter" class="w-full lg:w-72 bg-slate-900 text-white flex-shrink-0 p-5 flex flex-col justify-between">
       <div>
         <div class="flex items-center gap-3 pb-5 border-b border-slate-700">
-          <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-lg">📊</div>
-          <div>
-            <h1 class="font-bold text-base leading-tight">SLA & Ticket Analytics</h1>
-            <p class="text-xs text-slate-400">Đồng bộ Real-Time từ Sheet</p>
+          <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-lg flex-shrink-0">📊</div>
+          <div class="truncate">
+            <h1 class="font-bold text-base leading-tight truncate">SLA & Ticket Analytics</h1>
           </div>
         </div>
 
@@ -47,12 +82,7 @@
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Tìm nhanh (Mã ID / Từ khóa)</label>
-            <input
-              id="filterKeyword"
-              type="text"
-              placeholder="VD: 3678596, Quản lý đơn..."
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
-            />
+            <input id="filterKeyword" type="text" placeholder="VD: 3678596, Quản lý đơn..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
           </div>
 
           <div>
@@ -97,21 +127,11 @@
             </select>
           </div>
 
-          <!-- NÚT TÌM KIẾM & ĐẶT LẠI -->
           <div class="pt-2 space-y-2">
-            <button
-              type="submit"
-              id="btnSearchFilter"
-              class="w-full py-2.5 px-3 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-sm font-semibold text-white rounded-lg shadow-sm transition flex items-center justify-center gap-2"
-            >
+            <button type="submit" id="btnSearchFilter" class="w-full py-2.5 px-3 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-sm font-semibold text-white rounded-lg shadow-sm transition flex items-center justify-center gap-2">
               <span>🔍</span> Tìm kiếm
             </button>
-
-            <button
-              type="button"
-              id="btnResetFilter"
-              class="w-full py-2 px-3 bg-slate-700 hover:bg-slate-600 text-xs font-medium text-slate-200 rounded-lg transition"
-            >
+            <button type="button" id="btnResetFilter" class="w-full py-2 px-3 bg-slate-700 hover:bg-slate-600 text-xs font-medium text-slate-200 rounded-lg transition">
               Đặt lại tất cả bộ lọc
             </button>
           </div>
@@ -125,6 +145,36 @@
 
     <!-- KHU VỰC HIỂN THỊ CHÍNH -->
     <main class="flex-1 p-5 lg:p-7 overflow-y-auto">
+      <!-- THANH ĐIỀU KHIỂN TRÊN CÙNG -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <button id="btnToggleSidebar" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold shadow-sm transition">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span id="textToggleSidebar">Ẩn bộ lọc</span>
+          </button>
+
+          <button id="btnExportExcel" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Export Excel (.xlsx)</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
+          <img id="userAvatar" src="" alt="Avatar" class="w-7 h-7 rounded-full border border-slate-200 hidden" />
+          <div class="text-right">
+            <div id="userName" class="text-xs font-semibold text-slate-700 leading-tight">Người dùng</div>
+            <div id="userEmail" class="text-[11px] text-slate-400 leading-tight">email@teko.vn</div>
+          </div>
+          <button id="btnLogout" type="button" class="ml-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-md text-xs font-semibold transition">
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+
       <!-- Header Banner -->
       <div class="bg-gradient-to-r from-sky-700 to-cyan-600 rounded-xl p-5 text-white shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -143,25 +193,21 @@
           <div id="kpiTotal" class="text-2xl font-bold text-slate-800 mt-1">0</div>
           <div class="text-xs text-slate-400 mt-1">Theo bộ lọc đã tìm</div>
         </div>
-
         <div class="card p-4 border-l-4 border-l-emerald-500">
           <div class="text-xs font-medium text-slate-500 uppercase">Đã Đóng</div>
           <div id="kpiClosed" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
           <div id="kpiClosedRate" class="text-xs text-emerald-600 font-medium mt-1">0% hoàn thành</div>
         </div>
-
         <div class="card p-4 border-l-4 border-l-amber-500">
           <div class="text-xs font-medium text-slate-500 uppercase">Đang Mở / Tồn</div>
           <div id="kpiOpen" class="text-2xl font-bold text-amber-600 mt-1">0</div>
           <div class="text-xs text-slate-400 mt-1">Cần theo dõi xử lý</div>
         </div>
-
         <div class="card p-4 border-l-4 border-l-indigo-500">
           <div class="text-xs font-medium text-slate-500 uppercase">Tỷ Lệ Đạt SLA (Pass)</div>
           <div id="kpiSlaRate" class="text-2xl font-bold text-indigo-600 mt-1">100%</div>
           <div id="kpiAvgTime" class="text-xs text-slate-500 mt-1">TB xử lý: 0.0 giờ</div>
         </div>
-
         <div class="card p-4 border-l-4 border-l-rose-500">
           <div class="text-xs font-medium text-slate-500 uppercase">Trễ Hạn SLA (Fail)</div>
           <div id="kpiLate" class="text-2xl font-bold text-rose-600 mt-1">0</div>
@@ -169,48 +215,35 @@
         </div>
       </div>
 
-      <!-- HÀNG 2: BIỂU ĐỒ XU HƯỚNG & BIỂU ĐỒ NHÂN SỰ -->
+      <!-- HÀNG 2: BIỂU ĐỒ XU HƯỚNG & NHÂN SỰ -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
         <div class="card p-5 lg:col-span-7">
           <h3 class="font-bold text-slate-700 text-sm mb-3">Xu hướng Sản lượng Ticket & Ca trễ theo Ngày</h3>
-          <div class="h-64">
-            <canvas id="chartDailyTrend"></canvas>
-          </div>
+          <div class="h-64"><canvas id="chartDailyTrend"></canvas></div>
         </div>
-
         <div class="card p-5 lg:col-span-5">
           <h3 class="font-bold text-slate-700 text-sm mb-3">Sản lượng xử lý theo Nhân sự</h3>
-          <div class="h-64">
-            <canvas id="chartAssignee"></canvas>
-          </div>
+          <div class="h-64"><canvas id="chartAssignee"></canvas></div>
         </div>
       </div>
 
-      <!-- HÀNG 3: BIỂU ĐỒ DOMAIN, NHÓM YÊU CẦU & ĐỘ ƯU TIÊN -->
+      <!-- HÀNG 3: BIỂU ĐỒ DOMAIN, NHÓM YÊU CẦU & ƯU TIÊN -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
         <div class="card p-5 lg:col-span-5">
           <h3 class="font-bold text-slate-700 text-sm mb-3">Tỷ trọng theo Domain Support</h3>
-          <div class="h-60">
-            <canvas id="chartDomain"></canvas>
-          </div>
+          <div class="h-60"><canvas id="chartDomain"></canvas></div>
         </div>
-
         <div class="card p-5 lg:col-span-4">
           <h3 class="font-bold text-slate-700 text-sm mb-3">Nhóm loại yêu cầu</h3>
-          <div class="h-60">
-            <canvas id="chartReqGroup"></canvas>
-          </div>
+          <div class="h-60"><canvas id="chartReqGroup"></canvas></div>
         </div>
-
         <div class="card p-5 lg:col-span-3">
           <h3 class="font-bold text-slate-700 text-sm mb-3">Phân bổ Độ ưu tiên</h3>
-          <div class="h-60">
-            <canvas id="chartPriority"></canvas>
-          </div>
+          <div class="h-60"><canvas id="chartPriority"></canvas></div>
         </div>
       </div>
 
-      <!-- HÀNG 4: BẢNG CHI TIẾT TICKET CẦN CHÚ Ý (TRỄ SLA HOẶC ĐANG MỞ) -->
+      <!-- HÀNG 4: BẢNG TICKET CẦN CHÚ Ý -->
       <div class="card p-5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
@@ -237,9 +270,7 @@
               </tr>
             </thead>
             <tbody id="alertTableBody" class="divide-y divide-slate-100 text-xs">
-              <tr>
-                <td colspan="8" class="py-6 text-center text-slate-400">Đang tải dữ liệu từ Firebase...</td>
-              </tr>
+              <tr><td colspan="8" class="py-6 text-center text-slate-400">Đang tải dữ liệu từ Firebase...</td></tr>
             </tbody>
           </table>
         </div>
@@ -247,74 +278,129 @@
     </main>
   </div>
 
-  <!-- FIREBASE SDK (MODULAR v10) -->
+  <!-- FIREBASE SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
-  apiKey: "AIzaSyDWy82f4KYhT4VUuKGuNPZFJ-Kil_yDM40",
-  authDomain: "dasboard-report-3a603.firebaseapp.com",
-  databaseURL: "https://dasboard-report-3a603-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "dasboard-report-3a603",
-  storageBucket: "dasboard-report-3a603.firebasestorage.app",
-  messagingSenderId: "615872408755",
-  appId: "1:615872408755:web:0eb43bdcc30e049fbdd4c6"
-};
+      apiKey: "AIzaSyDWy82f4KYhT4VUuKGuNPZFJ-Kil_yDM40",
+      authDomain: "dasboard-report-3a603.firebaseapp.com",
+      databaseURL: "https://dasboard-report-3a603-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "dasboard-report-3a603",
+      storageBucket: "dasboard-report-3a603.firebasestorage.app",
+      messagingSenderId: "615872408755",
+      appId: "1:615872408755:web:0eb43bdcc30e049fbdd4c6"
+    };
+
+    // 1. Các đuôi email công ty được vào tự động (có thể thêm "@phongvu.vn", "@vnpay.vn"...)
+    const ALLOWED_DOMAINS = [
+      "@teko.vn", "@phongvu.vn"
+    ];
+
+    // 2. Danh sách ngoại lệ cho Sếp lớn hoặc tài khoản dùng đuôi email khác
+    const VIP_EMAILS = [
+      "duc5022018@gmail.com"
+      // Thêm email sếp lớn vào đây nếu dùng đuôi khác, VD: "sep.lon@gmail.com"
+    ];
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
     const db = getDatabase(app);
 
     let allReportsByYear = {};
+    let currentFilteredRecords = [];
     let charts = {};
     let isFirstLoad = true;
+    let dbListenerRef = null;
 
-    // Lưu trạng thái bộ lọc đã được áp dụng (chỉ đổi khi bấm Tìm kiếm hoặc Đặt lại)
-    let appliedFilters = {
-      keyword: "",
-      year: "2026",
-      month: "ALL",
-      domain: "ALL",
-      team: "ALL",
-      assignee: "ALL",
-      channel: "ALL"
-    };
+    let appliedFilters = { keyword: "", year: "2026", month: "ALL", domain: "ALL", team: "ALL", assignee: "ALL", channel: "ALL" };
 
-    const reportsRef = ref(db, "reports");
-    onValue(reportsRef, (snapshot) => {
-      const val = snapshot.val();
-      const connEl = document.getElementById("connStatus");
+    const loginScreen = document.getElementById("loginScreen");
+    const dashboardApp = document.getElementById("dashboardApp");
+    const loginErrorMsg = document.getElementById("loginErrorMsg");
 
-      if (!val) {
-        connEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Chưa có dữ liệu`;
-        return;
+    document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
+      loginErrorMsg.classList.add("hidden");
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        loginErrorMsg.textContent = "Đăng nhập thất bại: " + err.message;
+        loginErrorMsg.classList.remove("hidden");
       }
-
-      allReportsByYear = val;
-      connEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Real-Time`;
-
-      const yearSelect = document.getElementById("filterYear");
-      const currentSelectedYear = yearSelect.value;
-      const years = Object.keys(allReportsByYear).sort().reverse();
-
-      yearSelect.innerHTML = years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
-      if (years.includes(currentSelectedYear)) {
-        yearSelect.value = currentSelectedYear;
-      } else if (years.length > 0) {
-        yearSelect.value = years[0];
-      }
-
-      if (isFirstLoad) {
-        appliedFilters.year = yearSelect.value;
-        isFirstLoad = false;
-      }
-
-      populateFilterOptions();
-      renderDashboard();
-    }, (error) => {
-      document.getElementById("connStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Lỗi kết nối`;
-      console.error("Firebase Error:", error);
     });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      if (dbListenerRef) { off(dbListenerRef); dbListenerRef = null; }
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const emailLower = (user.email || "").toLowerCase();
+        const matchDomain = ALLOWED_DOMAINS.some(d => emailLower.endsWith(d.toLowerCase()));
+        const matchVip = VIP_EMAILS.some(e => emailLower === e.toLowerCase());
+
+        if (!matchDomain && !matchVip) {
+          loginErrorMsg.textContent = `Tài khoản ${user.email} chưa được cấp quyền truy cập báo cáo này.`;
+          loginErrorMsg.classList.remove("hidden");
+          signOut(auth);
+          return;
+        }
+
+        document.getElementById("userName").textContent = user.displayName || "Thành viên";
+        document.getElementById("userEmail").textContent = user.email || "";
+        const avatarEl = document.getElementById("userAvatar");
+        if (user.photoURL) {
+          avatarEl.src = user.photoURL;
+          avatarEl.classList.remove("hidden");
+        } else {
+          avatarEl.classList.add("hidden");
+        }
+
+        loginScreen.classList.add("hidden");
+        dashboardApp.classList.remove("hidden");
+        startRealtimeListener();
+      } else {
+        dashboardApp.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+      }
+    });
+
+    function startRealtimeListener() {
+      if (dbListenerRef) return;
+      dbListenerRef = ref(db, "reports");
+
+      onValue(dbListenerRef, (snapshot) => {
+        const val = snapshot.val();
+        const connEl = document.getElementById("connStatus");
+        if (!val) {
+          connEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Chưa có dữ liệu`;
+          return;
+        }
+
+        allReportsByYear = val;
+        connEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Real-Time`;
+
+        const yearSelect = document.getElementById("filterYear");
+        const currentSelectedYear = yearSelect.value;
+        const years = Object.keys(allReportsByYear).sort().reverse();
+
+        yearSelect.innerHTML = years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
+        if (years.includes(currentSelectedYear)) yearSelect.value = currentSelectedYear;
+        else if (years.length > 0) yearSelect.value = years[0];
+
+        if (isFirstLoad) { appliedFilters.year = yearSelect.value; isFirstLoad = false; }
+
+        populateFilterOptions();
+        renderDashboard();
+      }, (error) => {
+        document.getElementById("connStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Lỗi quyền truy cập`;
+        console.error("Firebase Error:", error);
+      });
+    }
 
     function populateFilterOptions() {
       const selectedYear = document.getElementById("filterYear").value;
@@ -322,7 +408,6 @@
       const records = yearObj.records || [];
 
       document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
-
       fillSelect("filterMonth", [...new Set(records.map(r => r.month).filter(Boolean))].sort(), "Tất cả các tháng", m => `Tháng ${m}`);
       fillSelect("filterDomain", [...new Set(records.map(r => r.domain).filter(Boolean))].sort(), "Tất cả Domain");
       fillSelect("filterTeam", [...new Set(records.map(r => r.team).filter(Boolean))].sort(), "Tất cả Team");
@@ -333,8 +418,7 @@
     function fillSelect(id, items, defaultLabel, labelFn = x => x) {
       const sel = document.getElementById(id);
       const prev = sel.value;
-      sel.innerHTML = `<option value="ALL">${defaultLabel}</option>` +
-        items.map(v => `<option value="${v}">${labelFn(v)}</option>`).join("");
+      sel.innerHTML = `<option value="ALL">${defaultLabel}</option>` + items.map(v => `<option value="${v}">${labelFn(v)}</option>`).join("");
       if (items.includes(prev)) sel.value = prev;
     }
 
@@ -352,12 +436,10 @@
 
     function renderDashboard() {
       const { keyword, year, month, domain, team, assignee, channel } = appliedFilters;
-
       const yearObj = allReportsByYear[year] || {};
       document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
 
       const rawRecords = yearObj.records || [];
-
       const filtered = rawRecords.filter(r => {
         if (month !== "ALL" && r.month !== month) return false;
         if (domain !== "ALL" && r.domain !== domain) return false;
@@ -371,7 +453,8 @@
         return true;
       });
 
-      // 1. Tính toán KPI
+      currentFilteredRecords = filtered;
+
       const total = filtered.length;
       const closed = filtered.filter(r => r.status.toLowerCase().includes("đã đóng")).length;
       const open = total - closed;
@@ -381,9 +464,7 @@
       const closedRate = total > 0 ? ((closed / total) * 100).toFixed(1) : "0.0";
 
       const validDurations = filtered.map(r => Number(r.duration_hours) || 0).filter(h => h > 0);
-      const avgHours = validDurations.length > 0
-        ? (validDurations.reduce((a, b) => a + b, 0) / validDurations.length).toFixed(1)
-        : "0.0";
+      const avgHours = validDurations.length > 0 ? (validDurations.reduce((a, b) => a + b, 0) / validDurations.length).toFixed(1) : "0.0";
 
       document.getElementById("badgeRecordCount").textContent = total.toLocaleString("vi-VN");
       document.getElementById("kpiTotal").textContent = total.toLocaleString("vi-VN");
@@ -394,14 +475,11 @@
       document.getElementById("kpiAvgTime").textContent = `TB xử lý: ${avgHours} giờ`;
       document.getElementById("kpiLate").textContent = late.toLocaleString("vi-VN");
 
-      // 2. Vẽ các biểu đồ
       updateDailyTrendChart(filtered);
       updateAssigneeChart(filtered);
       updateDomainChart(filtered);
       updateReqGroupChart(filtered);
       updatePriorityChart(filtered);
-
-      // 3. Cập nhật bảng ticket trễ / đang mở
       updateAlertTable(filtered);
     }
 
@@ -413,75 +491,37 @@
         map[d].total++;
         if (r.sla_status === "Fail") map[d].late++;
       });
-
-      const labels = Object.keys(map).sort((a, b) => {
-        const pa = a.split("-").reverse().join("-");
-        const pb = b.split("-").reverse().join("-");
-        return pa.localeCompare(pb);
-      });
-
-      const totalSeries = labels.map(k => map[k].total);
-      const lateSeries = labels.map(k => map[k].late);
-
+      const labels = Object.keys(map).sort((a, b) => a.split("-").reverse().join("-").localeCompare(b.split("-").reverse().join("-")));
       renderChart("chartDailyTrend", "line", {
         labels,
         datasets: [
-          {
-            label: "Tổng Ticket",
-            data: totalSeries,
-            borderColor: "#0284c7",
-            backgroundColor: "rgba(2, 132, 199, 0.12)",
-            fill: true,
-            tension: 0.3
-          },
-          {
-            label: "Trễ SLA (Fail)",
-            data: lateSeries,
-            borderColor: "#e11d48",
-            backgroundColor: "#e11d48",
-            tension: 0.3
-          }
+          { label: "Tổng Ticket", data: labels.map(k => map[k].total), borderColor: "#0284c7", backgroundColor: "rgba(2, 132, 199, 0.12)", fill: true, tension: 0.3 },
+          { label: "Trễ SLA (Fail)", data: labels.map(k => map[k].late), borderColor: "#e11d48", backgroundColor: "#e11d48", tension: 0.3 }
         ]
       });
     }
 
     function updateAssigneeChart(data) {
-      const counts = countBy(data, "assignee");
-      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const sorted = Object.entries(countBy(data, "assignee")).sort((a, b) => b[1] - a[1]);
       renderChart("chartAssignee", "bar", {
         labels: sorted.map(x => x[0]),
-        datasets: [{
-          label: "Số lượng Ticket",
-          data: sorted.map(x => x[1]),
-          backgroundColor: "#0ea5e9",
-          borderRadius: 6
-        }]
+        datasets: [{ label: "Số lượng Ticket", data: sorted.map(x => x[1]), backgroundColor: "#0ea5e9", borderRadius: 6 }]
       }, { indexAxis: "y" });
     }
 
     function updateDomainChart(data) {
-      const counts = countBy(data, "domain");
-      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 7);
+      const sorted = Object.entries(countBy(data, "domain")).sort((a, b) => b[1] - a[1]).slice(0, 7);
       renderChart("chartDomain", "doughnut", {
         labels: sorted.map(x => x[0]),
-        datasets: [{
-          data: sorted.map(x => x[1]),
-          backgroundColor: ["#0284c7", "#0d9488", "#f59e0b", "#6366f1", "#ec4899", "#8b5cf6", "#64748b"]
-        }]
+        datasets: [{ data: sorted.map(x => x[1]), backgroundColor: ["#0284c7", "#0d9488", "#f59e0b", "#6366f1", "#ec4899", "#8b5cf6", "#64748b"] }]
       });
     }
 
     function updateReqGroupChart(data) {
-      const counts = countBy(data, "req_group");
-      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const sorted = Object.entries(countBy(data, "req_group")).sort((a, b) => b[1] - a[1]).slice(0, 6);
       renderChart("chartReqGroup", "bar", {
         labels: sorted.map(x => x[0]),
-        datasets: [{
-          label: "Ticket",
-          data: sorted.map(x => x[1]),
-          backgroundColor: "#14b8a6",
-          borderRadius: 5
-        }]
+        datasets: [{ label: "Ticket", data: sorted.map(x => x[1]), backgroundColor: "#14b8a6", borderRadius: 5 }]
       });
     }
 
@@ -490,35 +530,27 @@
       const order = ["Critical", "Major", "Medium", "Minor"];
       const labels = order.filter(k => counts[k] !== undefined);
       const colors = { Critical: "#e11d48", Major: "#f97316", Medium: "#eab308", Minor: "#38bdf8" };
-
       renderChart("chartPriority", "pie", {
         labels,
-        datasets: [{
-          data: labels.map(k => counts[k]),
-          backgroundColor: labels.map(k => colors[k] || "#94a3b8")
-        }]
+        datasets: [{ data: labels.map(k => counts[k]), backgroundColor: labels.map(k => colors[k] || "#94a3b8") }]
       });
     }
 
     function updateAlertTable(data) {
       const alerts = data.filter(r => r.sla_status === "Fail" || !r.status.toLowerCase().includes("đã đóng"));
       document.getElementById("alertTableBadge").textContent = `${alerts.length} ticket cần chú ý`;
-
       const tbody = document.getElementById("alertTableBody");
       if (alerts.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-emerald-600 font-medium">Tuyệt vời! Không có ticket nào trễ SLA hoặc đang tồn đọng theo bộ lọc này.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = alerts.slice(0, 30).map(r => {
         const slaBadge = r.sla_status === "Fail"
           ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">Fail</span>`
           : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Pass</span>`;
-
         const statusBadge = r.status.toLowerCase().includes("đã đóng")
           ? `<span class="text-slate-600">${r.status}</span>`
           : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">${r.status}</span>`;
-
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3 font-mono font-semibold text-sky-700">#${r.id}</td>
@@ -529,52 +561,64 @@
             <td class="py-2.5 px-3">${statusBadge}</td>
             <td class="py-2.5 px-3 font-mono">${r.duration_str || "--"}</td>
             <td class="py-2.5 px-3 text-center">${slaBadge}</td>
-          </tr>
-        `;
+          </tr>`;
       }).join("");
     }
 
     function countBy(arr, key) {
-      return arr.reduce((acc, item) => {
-        const k = item[key] || "Khác";
-        acc[k] = (acc[k] || 0) + 1;
-        return acc;
-      }, {});
+      return arr.reduce((acc, item) => { const k = item[key] || "Khác"; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
     }
 
     function renderChart(canvasId, type, data, extraOptions = {}) {
       if (charts[canvasId]) charts[canvasId].destroy();
       const ctx = document.getElementById(canvasId).getContext("2d");
       charts[canvasId] = new Chart(ctx, {
-        type,
-        data,
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
-          ...extraOptions
-        }
+        type, data,
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } }, ...extraOptions }
       });
     }
 
-    // Khi đổi Năm thì cập nhật danh sách Tháng/Domain/Nhân sự tương ứng của năm đó
-    document.getElementById("filterYear").addEventListener("change", () => {
-      populateFilterOptions();
+    const sidebarEl = document.getElementById("sidebarFilter");
+    const textToggleSidebar = document.getElementById("textToggleSidebar");
+    let isSidebarCollapsed = false;
+
+    document.getElementById("btnToggleSidebar").addEventListener("click", () => {
+      isSidebarCollapsed = !isSidebarCollapsed;
+      sidebarEl.classList.toggle("collapsed", isSidebarCollapsed);
+      textToggleSidebar.textContent = isSidebarCollapsed ? "Hiện bộ lọc" : "Ẩn bộ lọc";
+      setTimeout(() => { Object.values(charts).forEach(c => c && c.resize()); }, 260);
     });
 
-    // Bấm nút Tìm kiếm (hoặc nhấn Enter) mới lọc và vẽ lại Dashboard
+    document.getElementById("btnExportExcel").addEventListener("click", () => {
+      if (!currentFilteredRecords || currentFilteredRecords.length === 0) {
+        alert("Không có dữ liệu nào để xuất Excel!");
+        return;
+      }
+      const exportRows = currentFilteredRecords.map((r, index) => ({
+        "STT": index + 1, "Mã Ticket (ID)": r.id, "Thời điểm tạo": r.created_at, "Ngày tạo": r.date,
+        "Tháng": r.month, "Domain": r.domain, "Kênh": r.channel, "Trạng thái": r.status,
+        "Team": r.team, "Người xử lý": r.assignee, "Độ ưu tiên": r.priority,
+        "Nhóm loại yêu cầu": r.req_group, "Loại yêu cầu": r.req_type,
+        "Ngày triển khai": r.deployed_at, "Tổng thời gian xử lý": r.duration_str,
+        "Số giờ xử lý": r.duration_hours, "Hạn xử lý (SLA)": r.due_at, "Đánh giá SLA": r.sla_status
+      }));
+      const worksheet = XLSX.utils.json_to_sheet(exportRows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, `Report_${appliedFilters.year}`);
+      const now = new Date();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}_${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+      XLSX.writeFile(workbook, `BaoCao_SLA_${appliedFilters.year}_${stamp}.xlsx`);
+    });
+
+    document.getElementById("filterYear").addEventListener("change", () => populateFilterOptions());
     document.getElementById("filterForm").addEventListener("submit", (e) => {
       e.preventDefault();
       appliedFilters = readCurrentFormFilters();
       renderDashboard();
     });
-
-    // Bấm Đặt lại tất cả bộ lọc
     document.getElementById("btnResetFilter").addEventListener("click", () => {
       document.getElementById("filterKeyword").value = "";
-      ["filterMonth", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => {
-        document.getElementById(id).value = "ALL";
-      });
+      ["filterMonth", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => { document.getElementById(id).value = "ALL"; });
       appliedFilters = readCurrentFormFilters();
       renderDashboard();
     });
