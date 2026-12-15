@@ -103,6 +103,13 @@
           </div>
 
           <div>
+            <label class="block text-xs text-slate-300 mb-1">Tuần</label>
+            <select id="filterWeek" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="ALL">Tất cả các tuần</option>
+            </select>
+          </div>
+
+          <div>
             <label class="block text-xs text-slate-300 mb-1">Domain (Dự án)</label>
             <select id="filterDomain" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
               <option value="ALL">Tất cả Domain</option>
@@ -300,7 +307,7 @@
       appId: "1:615872408755:web:0eb43bdcc30e049fbdd4c6"
     };
 
-    // 1. Các đuôi email công ty được vào tự động (có thể thêm "@phongvu.vn", "@vnpay.vn"...)
+    // 1. Các đuôi email công ty được vào tự động
     const ALLOWED_DOMAINS = [
       "@teko.vn", "@phongvu.vn"
     ];
@@ -308,7 +315,6 @@
     // 2. Danh sách ngoại lệ cho Sếp lớn hoặc tài khoản dùng đuôi email khác
     const VIP_EMAILS = [
       "duc5022018@gmail.com"
-      // Thêm email sếp lớn vào đây nếu dùng đuôi khác, VD: "sep.lon@gmail.com"
     ];
 
     const app = initializeApp(firebaseConfig);
@@ -322,7 +328,54 @@
     let isFirstLoad = true;
     let dbListenerRef = null;
 
-    let appliedFilters = { keyword: "", year: "2026", month: "ALL", domain: "ALL", team: "ALL", assignee: "ALL", channel: "ALL" };
+    let appliedFilters = { keyword: "", year: "2026", month: "ALL", week: "ALL", domain: "ALL", team: "ALL", assignee: "ALL", channel: "ALL" };
+
+    // Hàm phân tích ngày (hỗ trợ cả dd-mm-yyyy, dd/mm/yyyy và yyyy-mm-dd)
+    function parseRecordDate(record) {
+      const raw = String(record.date || record.created_at || "").trim().split(" ")[0];
+      if (!raw) return null;
+      const parts = raw.split(/[-/]/);
+      if (parts.length !== 3) return null;
+      let d, m, y;
+      if (parts[0].length === 4) {
+        [y, m, d] = parts.map(Number);
+      } else {
+        [d, m, y] = parts.map(Number);
+      }
+      if (!y || !m || !d) return null;
+      const dt = new Date(y, m - 1, d);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    // Tính số tuần ISO (Thứ Hai -> Chủ Nhật) và nhãn hiển thị kèm khoảng ngày
+    function getIsoWeekInfo(record) {
+      if (record.week) {
+        const wStr = String(record.week).padStart(2, "0");
+        return { key: wStr, label: `Tuần ${wStr}` };
+      }
+      const dt = parseRecordDate(record);
+      if (!dt) return { key: "", label: "" };
+
+      const temp = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+      const dayNum = temp.getUTCDay() || 7;
+      temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
+      const weekKey = String(weekNo).padStart(2, "0");
+
+      // Tính ngày Thứ Hai và Chủ Nhật của tuần đó để hiển thị dễ nhận biết
+      const monday = new Date(dt);
+      const diffToMon = (dt.getDay() === 0 ? -6 : 1 - dt.getDay());
+      monday.setDate(dt.getDate() + diffToMon);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const fmt = (dateObj) => `${String(dateObj.getDate()).padStart(2, "0")}/${String(dateObj.getMonth() + 1).padStart(2, "0")}`;
+      return {
+        key: weekKey,
+        label: `Tuần ${weekKey} (${fmt(monday)} - ${fmt(sunday)})`
+      };
+    }
 
     const loginScreen = document.getElementById("loginScreen");
     const dashboardApp = document.getElementById("dashboardApp");
@@ -408,6 +461,28 @@
       });
     }
 
+    function populateWeekOptions() {
+      const selectedYear = document.getElementById("filterYear").value;
+      const selectedMonth = document.getElementById("filterMonth").value;
+      const yearObj = allReportsByYear[selectedYear] || {};
+      const records = yearObj.records || [];
+
+      const scopedRecords = selectedMonth === "ALL"
+        ? records
+        : records.filter(r => r.month === selectedMonth);
+
+      const weekMap = new Map();
+      scopedRecords.forEach(r => {
+        const info = getIsoWeekInfo(r);
+        if (info.key && !weekMap.has(info.key)) {
+          weekMap.set(info.key, info.label);
+        }
+      });
+
+      const sortedKeys = [...weekMap.keys()].sort();
+      fillSelect("filterWeek", sortedKeys, "Tất cả các tuần", k => weekMap.get(k));
+    }
+
     function populateFilterOptions() {
       const selectedYear = document.getElementById("filterYear").value;
       const yearObj = allReportsByYear[selectedYear] || {};
@@ -415,6 +490,7 @@
 
       document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
       fillSelect("filterMonth", [...new Set(records.map(r => r.month).filter(Boolean))].sort(), "Tất cả các tháng", m => `Tháng ${m}`);
+      populateWeekOptions();
       fillSelect("filterDomain", [...new Set(records.map(r => r.domain).filter(Boolean))].sort(), "Tất cả Domain");
       fillSelect("filterTeam", [...new Set(records.map(r => r.team).filter(Boolean))].sort(), "Tất cả Team");
       fillSelect("filterAssignee", [...new Set(records.map(r => r.assignee).filter(Boolean))].sort(), "Tất cả nhân sự");
@@ -433,6 +509,7 @@
         keyword: document.getElementById("filterKeyword").value.trim().toLowerCase(),
         year: document.getElementById("filterYear").value,
         month: document.getElementById("filterMonth").value,
+        week: document.getElementById("filterWeek").value,
         domain: document.getElementById("filterDomain").value,
         team: document.getElementById("filterTeam").value,
         assignee: document.getElementById("filterAssignee").value,
@@ -441,13 +518,14 @@
     }
 
     function renderDashboard() {
-      const { keyword, year, month, domain, team, assignee, channel } = appliedFilters;
+      const { keyword, year, month, week, domain, team, assignee, channel } = appliedFilters;
       const yearObj = allReportsByYear[year] || {};
       document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
 
       const rawRecords = yearObj.records || [];
       const filtered = rawRecords.filter(r => {
         if (month !== "ALL" && r.month !== month) return false;
+        if (week !== "ALL" && getIsoWeekInfo(r).key !== week) return false;
         if (domain !== "ALL" && r.domain !== domain) return false;
         if (team !== "ALL" && r.team !== team) return false;
         if (assignee !== "ALL" && r.assignee !== assignee) return false;
@@ -602,7 +680,7 @@
       }
       const exportRows = currentFilteredRecords.map((r, index) => ({
         "STT": index + 1, "Mã Ticket (ID)": r.id, "Thời điểm tạo": r.created_at, "Ngày tạo": r.date,
-        "Tháng": r.month, "Domain": r.domain, "Kênh": r.channel, "Trạng thái": r.status,
+        "Tháng": r.month, "Tuần": getIsoWeekInfo(r).key, "Domain": r.domain, "Kênh": r.channel, "Trạng thái": r.status,
         "Team": r.team, "Người xử lý": r.assignee, "Độ ưu tiên": r.priority,
         "Nhóm loại yêu cầu": r.req_group, "Loại yêu cầu": r.req_type,
         "Ngày triển khai": r.deployed_at, "Tổng thời gian xử lý": r.duration_str,
@@ -617,6 +695,7 @@
     });
 
     document.getElementById("filterYear").addEventListener("change", () => populateFilterOptions());
+    document.getElementById("filterMonth").addEventListener("change", () => populateWeekOptions());
     document.getElementById("filterForm").addEventListener("submit", (e) => {
       e.preventDefault();
       appliedFilters = readCurrentFormFilters();
@@ -624,7 +703,9 @@
     });
     document.getElementById("btnResetFilter").addEventListener("click", () => {
       document.getElementById("filterKeyword").value = "";
-      ["filterMonth", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => { document.getElementById(id).value = "ALL"; });
+      document.getElementById("filterMonth").value = "ALL";
+      populateWeekOptions();
+      ["filterWeek", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => { document.getElementById(id).value = "ALL"; });
       appliedFilters = readCurrentFormFilters();
       renderDashboard();
     });
