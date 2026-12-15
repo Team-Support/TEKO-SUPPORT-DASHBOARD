@@ -74,8 +74,8 @@
 
   <!-- GIAO DIỆN DASHBOARD CHÍNH -->
   <div id="dashboardApp" class="hidden min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row animate-fade-in">
-    <!-- SIDEBAR: 2 MENU CHÍNH & BỘ LỌC TƯƠNG ỨNG -->
-    <aside id="sidebarFilter" class="w-full lg:w-72 lg:h-full lg:overflow-y-auto bg-slate-900 text-white flex-shrink-0 p-5 flex flex-col justify-between">
+    <!-- SIDEBAR ĐIỀU HƯỚNG (CHỈ CHỨA 2 MENU CHÍNH) -->
+    <aside id="sidebarFilter" class="w-full lg:w-64 lg:h-full lg:overflow-y-auto bg-slate-900 text-white flex-shrink-0 p-5 flex flex-col justify-between">
       <div>
         <div class="flex items-center gap-3 pb-4 border-b border-slate-700">
           <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-lg flex-shrink-0">📊</div>
@@ -100,174 +100,35 @@
         </div>
 
         <!-- 2 MENU CHÍNH -->
-        <div class="mt-5">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Danh mục chức năng</div>
-          <nav class="space-y-1.5">
+        <div class="mt-6">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Menu chức năng</div>
+          <nav class="space-y-2">
             <button
               type="button"
               id="navReportOverview"
               data-menu="overview"
-              class="nav-menu-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-sky-600 text-white shadow-sm transition text-left"
+              class="nav-menu-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold bg-sky-600 text-white shadow-sm transition text-left"
             >
               <span class="text-base">📊</span>
-              <span>Báo cáo tổng hợp</span>
+              <div>
+                <div>Báo cáo tổng hợp</div>
+                <div class="text-[10px] font-normal text-sky-100 mt-0.5">KPI, xu hướng &amp; chi tiết ticket</div>
+              </div>
             </button>
             <button
               type="button"
               id="navCompareVolume"
               data-menu="compare"
-              class="nav-menu-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition text-left"
+              class="nav-menu-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition text-left"
             >
               <span class="text-base">⚖️</span>
-              <span>So sánh sản lượng</span>
+              <div>
+                <div>So sánh sản lượng</div>
+                <div class="text-[10px] font-normal text-slate-400 mt-0.5">Đối chiếu tuần, tháng &amp; năm</div>
+              </div>
             </button>
           </nav>
         </div>
-
-        <!-- PANEL 1: BỘ LỌC DỮ LIỆU (HIỂN THỊ KHI CHỌN BÁO CÁO TỔNG HỢP) -->
-        <form id="filterForm" autocomplete="off" class="mt-5 pt-4 border-t border-slate-800 space-y-3.5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-sky-400">Bộ lọc dữ liệu</div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Tìm nhanh (Mã ID / Từ khóa)</label>
-            <input id="filterKeyword" type="text" autocomplete="off" placeholder="VD: 3678596, Quản lý đơn..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Năm báo cáo (Tab Sheet) <span class="text-rose-400">*</span></label>
-            <select id="filterYear" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="">Chọn năm</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Tháng</label>
-            <select id="filterMonth" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="ALL">Tất cả các tháng</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Tuần</label>
-            <select id="filterWeek" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="ALL">Tất cả các tuần</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Domain</label>
-            <select id="filterDomain" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="ALL">Tất cả Domain</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Team xử lý</label>
-            <select id="filterTeam" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="ALL">Tất cả Team</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Người xử lý</label>
-            <select id="filterAssignee" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="ALL">Tất cả nhân sự</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Kênh tiếp nhận</label>
-            <select id="filterChannel" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="ALL">Tất cả kênh (Chat / Email)</option>
-            </select>
-          </div>
-
-          <div class="pt-2 space-y-2">
-            <button type="submit" id="btnSearchFilter" class="w-full py-2.5 px-3 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-sm font-semibold text-white rounded-lg shadow-sm transition flex items-center justify-center gap-2">
-              <span>🔍</span> Tìm kiếm
-            </button>
-            <p id="filterWarningMsg" class="hidden text-xs text-amber-300 bg-amber-950/90 border border-amber-500/60 rounded-lg px-3 py-2 text-center font-medium">
-              ⚠️ Vui lòng chọn năm báo cáo
-            </p>
-            <button type="button" id="btnResetFilter" class="w-full py-2 px-3 bg-slate-700 hover:bg-slate-600 text-xs font-medium text-slate-200 rounded-lg transition">
-              Đặt lại tất cả bộ lọc
-            </button>
-          </div>
-        </form>
-
-        <!-- PANEL 2: BỘ LỌC SO SÁNH SẢN LƯỢNG (HIỂN THỊ KHI CHỌN SO SÁNH SẢN LƯỢNG) -->
-        <form id="compareFilterForm" autocomplete="off" class="hidden mt-5 pt-4 border-t border-slate-800 space-y-3.5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-sky-400">Bộ lọc so sánh sản lượng</div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1.5">Chế độ đối chiếu</label>
-            <div class="grid grid-cols-3 gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700">
-              <button type="button" data-compare-mode="week" class="btn-compare-tab py-1.5 px-2 rounded-md text-xs font-semibold bg-sky-600 text-white transition">
-                Tuần
-              </button>
-              <button type="button" data-compare-mode="month" class="btn-compare-tab py-1.5 px-2 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition">
-                Tháng
-              </button>
-              <button type="button" data-compare-mode="year" class="btn-compare-tab py-1.5 px-2 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition">
-                Năm
-              </button>
-            </div>
-          </div>
-
-          <div id="compareYearWrapper">
-            <label class="block text-xs text-slate-300 mb-1">Năm báo cáo (Tab Sheet) <span class="text-rose-400">*</span></label>
-            <select id="compareYear" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="">Chọn năm</option>
-            </select>
-          </div>
-
-          <div>
-            <label id="labelCompareA" class="block text-xs text-slate-300 mb-1">Kỳ đối chiếu A</label>
-            <select id="selectCompareA" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="">-- Chọn kỳ A --</option>
-            </select>
-          </div>
-
-          <div>
-            <label id="labelCompareB" class="block text-xs text-slate-300 mb-1">Kỳ đối chiếu B</label>
-            <select id="selectCompareB" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="">-- Chọn kỳ B --</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Lọc theo Domain</label>
-            <select id="compareDomain" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="ALL">Tất cả Domain</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Lọc theo Team xử lý</label>
-            <select id="compareTeam" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="ALL">Tất cả Team</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Lọc theo Người xử lý</label>
-            <select id="compareAssignee" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="ALL">Tất cả nhân sự</option>
-            </select>
-          </div>
-
-          <div class="pt-2 space-y-2">
-            <button type="submit" id="btnRunCompare" class="w-full py-2.5 px-3 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-sm font-semibold text-white rounded-lg shadow-sm transition flex items-center justify-center gap-2">
-              <span>⚖️</span> So sánh ngay
-            </button>
-            <p id="compareWarningMsg" class="hidden text-xs text-amber-300 bg-amber-950/90 border border-amber-500/60 rounded-lg px-3 py-2 text-center font-medium">
-              ⚠️ Vui lòng chọn năm báo cáo
-            </p>
-            <button type="button" id="btnResetCompare" class="w-full py-2 px-3 bg-slate-700 hover:bg-slate-600 text-xs font-medium text-slate-200 rounded-lg transition">
-              Đặt lại bộ lọc so sánh
-            </button>
-          </div>
-        </form>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-800 text-[11px] text-slate-400 text-center w-full">
@@ -275,7 +136,7 @@
       </div>
     </aside>
 
-    <!-- KHU VỰC HIỂN THỊ CHÍNH -->
+    <!-- KHU VỰC HIỂN THỊ CHÍNH (CHỨA BỘ LỌC BÊN TRONG TỪNG TAB) -->
     <main class="flex-1 lg:h-full p-5 lg:p-7 overflow-y-auto">
       <!-- THANH ĐIỀU KHIỂN TRÊN CÙNG -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -308,7 +169,7 @@
       </div>
 
       <!-- Header Banner -->
-      <div class="bg-gradient-to-r from-sky-700 to-cyan-600 rounded-xl p-5 text-white shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="bg-gradient-to-r from-sky-700 to-cyan-600 rounded-xl p-5 text-white shadow-sm mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div class="text-[11px] font-semibold uppercase tracking-widest text-sky-200">
             SUPPORT PERFORMANCE &amp; OPERATION &nbsp;|&nbsp; MONITORING • ANALYTICS • PERFORMANCE • SLA
@@ -322,9 +183,92 @@
       </div>
 
       <!-- ========================================================= -->
-      <!-- VIEW 1: BÁO CÁO TỔNG HỢP                                   -->
+      <!-- VIEW 1: BÁO CÁO TỔNG HỢP (BỘ LỌC NẰM TRỰC TIẾP BÊN TRONG) -->
       <!-- ========================================================= -->
       <div id="viewOverview" class="animate-fade-in">
+        <!-- BỘ LỌC DỮ LIỆU NẰM TRONG TRANG BÁO CÁO TỔNG HỢP -->
+        <div class="card p-4 lg:p-5 mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold border border-sky-100">🔍</span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">Bộ lọc dữ liệu báo cáo</h3>
+                <p class="text-[11px] text-slate-400">Chọn năm báo cáo và các điều kiện lọc để cập nhật số liệu tổng hợp</p>
+              </div>
+            </div>
+            <p id="filterWarningMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5 font-semibold">
+              ⚠️ Vui lòng chọn năm báo cáo
+            </p>
+          </div>
+
+          <form id="filterForm" autocomplete="off">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tìm nhanh (Mã ID / Từ khóa)</label>
+                <input id="filterKeyword" type="text" autocomplete="off" placeholder="VD: 3678596, Quản lý đơn..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Năm báo cáo (Tab Sheet) <span class="text-rose-500">*</span></label>
+                <select id="filterYear" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="">Chọn năm</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tháng</label>
+                <select id="filterMonth" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả các tháng</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tuần</label>
+                <select id="filterWeek" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả các tuần</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Domain</label>
+                <select id="filterDomain" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả Domain</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Team xử lý</label>
+                <select id="filterTeam" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả Team</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Người xử lý</label>
+                <select id="filterAssignee" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả nhân sự</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kênh tiếp nhận</label>
+                <select id="filterChannel" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả kênh (Chat / Email)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2.5">
+              <button type="button" id="btnResetFilter" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 rounded-lg transition">
+                Đặt lại bộ lọc
+              </button>
+              <button type="submit" id="btnSearchFilter" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-xs font-semibold text-white rounded-lg shadow-sm transition flex items-center gap-1.5">
+                <span>🔍</span> Tìm kiếm
+              </button>
+            </div>
+          </form>
+        </div>
+
         <!-- HÀNG 1: 5 THẺ KPI -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
           <div class="card p-4 border-l-4 border-l-sky-500">
@@ -417,14 +361,100 @@
       </div>
 
       <!-- ========================================================= -->
-      <!-- VIEW 2: SO SÁNH SẢN LƯỢNG                                 -->
+      <!-- VIEW 2: SO SÁNH SẢN LƯỢNG (BỘ LỌC NẰM TRỰC TIẾP BÊN TRONG)-->
       <!-- ========================================================= -->
       <div id="viewCompare" class="hidden animate-fade-in">
+        <!-- BỘ LỌC SO SÁNH SẢN LƯỢNG NẰM TRONG TRANG SO SÁNH -->
+        <div class="card p-4 lg:p-5 mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold border border-sky-100">⚖️</span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">Bộ lọc so sánh sản lượng</h3>
+                <p id="compareSubtitle" class="text-[11px] text-slate-400">Chọn chế độ đối chiếu (Tuần / Tháng / Năm) và 2 kỳ muốn so sánh</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <p id="compareWarningMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5 font-semibold">
+                ⚠️ Vui lòng chọn năm báo cáo
+              </p>
+              <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200">
+                <button type="button" data-compare-mode="week" class="btn-compare-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-sky-600 text-white shadow-sm transition">
+                  Theo Tuần
+                </button>
+                <button type="button" data-compare-mode="month" class="btn-compare-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-800 transition">
+                  Theo Tháng
+                </button>
+                <button type="button" data-compare-mode="year" class="btn-compare-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-800 transition">
+                  Giữa các Năm
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form id="compareFilterForm" autocomplete="off">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+              <div id="compareYearWrapper">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Năm báo cáo <span class="text-rose-500">*</span></label>
+                <select id="compareYear" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="">Chọn năm</option>
+                </select>
+              </div>
+
+              <div>
+                <label id="labelCompareA" class="block text-xs font-semibold text-slate-600 mb-1">Kỳ đối chiếu A</label>
+                <select id="selectCompareA" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="">-- Chọn kỳ A --</option>
+                </select>
+              </div>
+
+              <div>
+                <label id="labelCompareB" class="block text-xs font-semibold text-slate-600 mb-1">Kỳ đối chiếu B</label>
+                <select id="selectCompareB" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="">-- Chọn kỳ B --</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Domain</label>
+                <select id="compareDomain" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả Domain</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Team xử lý</label>
+                <select id="compareTeam" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả Team</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Người xử lý</label>
+                <select id="compareAssignee" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả nhân sự</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2.5">
+              <button type="button" id="btnResetCompare" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 rounded-lg transition">
+                Đặt lại bộ lọc
+              </button>
+              <button type="submit" id="btnRunCompare" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-xs font-semibold text-white rounded-lg shadow-sm transition flex items-center gap-1.5">
+                <span>⚖️</span> So sánh ngay
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- KẾT QUẢ BIỂU ĐỒ & BẢNG SO SÁNH -->
         <div class="card p-5 mb-6">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
             <div>
-              <h3 class="font-bold text-slate-800 text-base">Đối chiếu Sản lượng &amp; Hiệu suất SLA giữa các kỳ</h3>
-              <p id="compareSubtitle" class="text-xs text-slate-400 mt-0.5">Chọn chế độ và 2 kỳ muốn so sánh ở thanh bên trái</p>
+              <h3 class="font-bold text-slate-800 text-base">Kết quả đối chiếu Sản lượng &amp; Hiệu suất SLA</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Biểu đồ trực quan và bảng chênh lệch chi tiết giữa 2 kỳ đã chọn</p>
             </div>
             <div class="flex items-center gap-2 text-xs">
               <span id="badgeCompareA" class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-semibold">Kỳ A: --</span>
@@ -448,7 +478,7 @@
                   </tr>
                 </thead>
                 <tbody id="compareTableBody" class="divide-y divide-slate-100">
-                  <tr><td colspan="4" class="py-10 text-center text-slate-400">Vui lòng chọn kỳ so sánh ở thanh bộ lọc bên trái</td></tr>
+                  <tr><td colspan="4" class="py-10 text-center text-slate-400">Vui lòng chọn năm báo cáo và 2 kỳ muốn đối chiếu ở khung bộ lọc phía trên</td></tr>
                 </tbody>
               </table>
             </div>
@@ -530,8 +560,6 @@
         btn.classList.toggle("hover:bg-slate-800", !isTarget);
       });
 
-      const filterForm = document.getElementById("filterForm");
-      const compareFilterForm = document.getElementById("compareFilterForm");
       const viewOverview = document.getElementById("viewOverview");
       const viewCompare = document.getElementById("viewCompare");
       const bannerTitle = document.getElementById("mainBannerTitle");
@@ -540,8 +568,6 @@
       const exportBtn = document.getElementById("btnExportExcel");
 
       if (menu === "compare") {
-        filterForm.classList.add("hidden");
-        compareFilterForm.classList.remove("hidden");
         viewOverview.classList.add("hidden");
         viewCompare.classList.remove("hidden");
         badgeWrap.classList.add("hidden");
@@ -552,8 +578,6 @@
         populateComparisonOptions(false);
         setTimeout(() => { if (charts["chartComparison"]) charts["chartComparison"].resize(); }, 50);
       } else {
-        compareFilterForm.classList.add("hidden");
-        filterForm.classList.remove("hidden");
         viewCompare.classList.add("hidden");
         viewOverview.classList.remove("hidden");
         badgeWrap.classList.remove("hidden");
@@ -569,10 +593,10 @@
       const yearEl = document.getElementById("filterYear");
       if (show) {
         warnEl.classList.remove("hidden");
-        yearEl.classList.add("border-amber-400", "ring-1", "ring-amber-400");
+        yearEl.classList.add("border-rose-400", "ring-1", "ring-rose-400");
       } else {
         warnEl.classList.add("hidden");
-        yearEl.classList.remove("border-amber-400", "ring-1", "ring-amber-400");
+        yearEl.classList.remove("border-rose-400", "ring-1", "ring-rose-400");
       }
     }
 
@@ -581,10 +605,10 @@
       const yearEl = document.getElementById("compareYear");
       if (show) {
         warnEl.classList.remove("hidden");
-        yearEl.classList.add("border-amber-400", "ring-1", "ring-amber-400");
+        yearEl.classList.add("border-rose-400", "ring-1", "ring-rose-400");
       } else {
         warnEl.classList.add("hidden");
-        yearEl.classList.remove("border-amber-400", "ring-1", "ring-amber-400");
+        yearEl.classList.remove("border-rose-400", "ring-1", "ring-rose-400");
       }
     }
 
@@ -914,7 +938,7 @@
         updatePriorityChart([]);
 
         document.getElementById("alertTableBadge").textContent = "0 ticket cần chú ý";
-        document.getElementById("alertTableBody").innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Vui lòng chọn <strong>Năm báo cáo</strong> ở thanh bên trái và bấm <strong>Tìm kiếm</strong> để hiển thị dữ liệu.</td></tr>`;
+        document.getElementById("alertTableBody").innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Vui lòng chọn <strong>Năm báo cáo</strong> ở khung bộ lọc phía trên và bấm <strong>Tìm kiếm</strong> để hiển thị dữ liệu.</td></tr>`;
         return;
       }
 
@@ -997,7 +1021,7 @@
         labelA.textContent = "Tháng đối chiếu A";
         labelB.textContent = "Tháng đối chiếu B";
         if (!cYear) {
-          subtitleEl.textContent = "Vui lòng chọn năm báo cáo ở thanh bên trái để chọn 2 tháng so sánh";
+          subtitleEl.textContent = "Vui lòng chọn năm báo cáo ở khung bộ lọc bên dưới để chọn 2 tháng so sánh";
           selA.innerHTML = `<option value="">-- Chọn tháng A --</option>`;
           selB.innerHTML = `<option value="">-- Chọn tháng B --</option>`;
           renderComparisonResult();
@@ -1019,7 +1043,7 @@
         labelA.textContent = "Tuần đối chiếu A";
         labelB.textContent = "Tuần đối chiếu B";
         if (!cYear) {
-          subtitleEl.textContent = "Vui lòng chọn năm báo cáo ở thanh bên trái để chọn 2 tuần so sánh";
+          subtitleEl.textContent = "Vui lòng chọn năm báo cáo ở khung bộ lọc bên dưới để chọn 2 tuần so sánh";
           selA.innerHTML = `<option value="">-- Chọn tuần A --</option>`;
           selB.innerHTML = `<option value="">-- Chọn tuần B --</option>`;
           renderComparisonResult();
@@ -1090,7 +1114,7 @@
 
       if (!groupA || !groupB) {
         renderChart("chartComparison", "bar", { labels: [], datasets: [] });
-        tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-slate-400">Vui lòng chọn đủ 2 kỳ (Kỳ A và Kỳ B) ở thanh bộ lọc bên trái và bấm <strong>So sánh ngay</strong></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-slate-400">Vui lòng chọn năm báo cáo và 2 kỳ muốn đối chiếu ở khung bộ lọc phía trên</td></tr>`;
         return;
       }
 
@@ -1402,11 +1426,11 @@
       btn.addEventListener("click", () => {
         compareMode = btn.getAttribute("data-compare-mode");
         document.querySelectorAll(".btn-compare-tab").forEach(b => {
-          b.classList.remove("bg-sky-600", "text-white");
-          b.classList.add("text-slate-300");
+          b.classList.remove("bg-sky-600", "text-white", "shadow-sm");
+          b.classList.add("text-slate-600");
         });
-        btn.classList.add("bg-sky-600", "text-white");
-        btn.classList.remove("text-slate-300");
+        btn.classList.add("bg-sky-600", "text-white", "shadow-sm");
+        btn.classList.remove("text-slate-600");
         populateCompareScopeFilters();
         populateComparisonOptions(true);
       });
