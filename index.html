@@ -83,59 +83,59 @@
         </div>
 
         <!-- BỘ LỌC ĐỘNG -->
-        <form id="filterForm" class="mt-6 space-y-3.5">
+        <form id="filterForm" autocomplete="off" class="mt-6 space-y-3.5">
           <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Bộ lọc dữ liệu</div>
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Tìm nhanh (Mã ID / Từ khóa)</label>
-            <input id="filterKeyword" type="text" placeholder="VD: 3678596, Quản lý đơn..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+            <input id="filterKeyword" type="text" autocomplete="off" placeholder="VD: 3678596, Quản lý đơn..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
           </div>
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Năm báo cáo (Tab Sheet)</label>
-            <select id="filterYear" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+            <select id="filterYear" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
               <option value="2026">Năm 2026 (Report_2026)</option>
             </select>
           </div>
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Tháng</label>
-            <select id="filterMonth" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+            <select id="filterMonth" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
               <option value="ALL">Tất cả các tháng</option>
             </select>
           </div>
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Tuần</label>
-            <select id="filterWeek" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+            <select id="filterWeek" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
               <option value="ALL">Tất cả các tuần</option>
             </select>
           </div>
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Domain</label>
-            <select id="filterDomain" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+            <select id="filterDomain" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
               <option value="ALL">Tất cả Domain</option>
             </select>
           </div>
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Team xử lý</label>
-            <select id="filterTeam" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+            <select id="filterTeam" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
               <option value="ALL">Tất cả Team</option>
             </select>
           </div>
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Người xử lý</label>
-            <select id="filterAssignee" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+            <select id="filterAssignee" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
               <option value="ALL">Tất cả nhân sự</option>
             </select>
           </div>
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Kênh tiếp nhận</label>
-            <select id="filterChannel" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+            <select id="filterChannel" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
               <option value="ALL">Tất cả kênh (Chat / Email)</option>
             </select>
           </div>
@@ -152,7 +152,7 @@
       </div>
 
       <div class="mt-8 pt-4 border-t border-slate-800 text-[11px] text-slate-400 text-center w-full">
-        Team Support Dashboard © 1.0.0-2026
+        Teko Support Dashboard © 1.0.0-2026
       </div>
     </aside>
 
@@ -345,13 +345,45 @@
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     };
 
+    const getDefaultFilters = () => {
+      const years = Object.keys(allReportsByYear).sort();
+      const latestYear = years.length > 0 ? years[years.length - 1] : "2026";
+      return {
+        keyword: "",
+        year: latestYear,
+        month: "ALL",
+        week: "ALL",
+        domain: "ALL",
+        team: "ALL",
+        assignee: "ALL",
+        channel: "ALL"
+      };
+    };
+
     let allReportsByYear = {};
     let currentFilteredRecords = [];
     let charts = {};
     let isFirstLoad = true;
     let dbListenerRef = null;
 
-    let appliedFilters = { keyword: "", year: "2026", month: "ALL", week: "ALL", domain: "ALL", team: "ALL", assignee: "ALL", channel: "ALL" };
+    let appliedFilters = getDefaultFilters();
+
+    // Đặt lại toàn bộ bộ lọc về mặc định (dùng khi F5, đăng xuất, đăng nhập lại hoặc bấm Đặt lại)
+    function resetAllFiltersToDefault(shouldRender = false) {
+      appliedFilters = getDefaultFilters();
+      document.getElementById("filterKeyword").value = "";
+      const yearSelect = document.getElementById("filterYear");
+      if ([...yearSelect.options].some(opt => opt.value === appliedFilters.year)) {
+        yearSelect.value = appliedFilters.year;
+      }
+      ["filterMonth", "filterWeek", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => {
+        document.getElementById(id).value = "ALL";
+      });
+      if (Object.keys(allReportsByYear).length > 0) {
+        populateFilterOptions(true);
+        if (shouldRender) renderDashboard();
+      }
+    }
 
     // Phân tích ngày (hỗ trợ dd-mm-yyyy, dd/mm/yyyy và yyyy-mm-dd)
     function parseRecordDate(record) {
@@ -403,9 +435,12 @@
     const dashboardApp = document.getElementById("dashboardApp");
     const loginErrorMsg = document.getElementById("loginErrorMsg");
 
-    // Đăng xuất sạch phiên để lần đăng nhập kế tiếp luôn hiện danh sách chọn tài khoản
+    // Đăng xuất sạch phiên và đặt lại bộ lọc mặc định
     async function clearSessionAndSignOut(message = "") {
       if (dbListenerRef) { off(dbListenerRef); dbListenerRef = null; }
+      isFirstLoad = true;
+      allReportsByYear = {};
+      resetAllFiltersToDefault(false);
       localStorage.removeItem(LOGIN_DATE_KEY);
       sessionStorage.clear();
       try {
@@ -422,10 +457,10 @@
     document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
       loginErrorMsg.classList.add("hidden");
       try {
-        // Đảm bảo không còn trạng thái auth cũ trước khi gọi popup chọn tài khoản
         if (auth.currentUser) {
           await signOut(auth);
         }
+        isFirstLoad = true;
         localStorage.setItem(LOGIN_DATE_KEY, getTodayKey());
         await signInWithPopup(auth, createFreshGoogleProvider());
       } catch (err) {
@@ -473,6 +508,10 @@
           avatarEl.classList.add("hidden");
         }
 
+        // Đặt lại bộ lọc về mặc định mỗi lần vào phiên mới hoặc F5
+        isFirstLoad = true;
+        resetAllFiltersToDefault(false);
+
         loginScreen.classList.add("hidden");
         dashboardApp.classList.remove("hidden");
         startRealtimeListener();
@@ -512,17 +551,30 @@
         yearSelect.innerHTML = years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
 
         if (isFirstLoad) {
-          yearSelect.value = years.length > 0 ? years[years.length - 1] : "2026";
-          appliedFilters.year = yearSelect.value;
+          const latestYear = years.length > 0 ? years[years.length - 1] : "2026";
+          yearSelect.value = latestYear;
+          document.getElementById("filterKeyword").value = "";
+          appliedFilters = {
+            keyword: "",
+            year: latestYear,
+            month: "ALL",
+            week: "ALL",
+            domain: "ALL",
+            team: "ALL",
+            assignee: "ALL",
+            channel: "ALL"
+          };
+          populateFilterOptions(true);
           isFirstLoad = false;
         } else if (years.includes(currentSelectedYear)) {
           yearSelect.value = currentSelectedYear;
+          populateFilterOptions(false);
         } else if (years.length > 0) {
           yearSelect.value = years[years.length - 1];
           appliedFilters.year = yearSelect.value;
+          populateFilterOptions(false);
         }
 
-        populateFilterOptions();
         renderDashboard();
       }, (error) => {
         document.getElementById("connStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Lỗi quyền truy cập`;
@@ -530,7 +582,7 @@
       });
     }
 
-    function populateWeekOptions() {
+    function populateWeekOptions(forceDefault = false) {
       const selectedYear = document.getElementById("filterYear").value;
       const selectedMonth = document.getElementById("filterMonth").value;
       const yearObj = allReportsByYear[selectedYear] || {};
@@ -549,28 +601,32 @@
       });
 
       const sortedKeys = [...weekMap.keys()].sort();
-      fillSelect("filterWeek", sortedKeys, "Tất cả các tuần", k => weekMap.get(k));
+      fillSelect("filterWeek", sortedKeys, "Tất cả các tuần", k => weekMap.get(k), forceDefault);
     }
 
-    function populateFilterOptions() {
+    function populateFilterOptions(forceDefault = false) {
       const selectedYear = document.getElementById("filterYear").value;
       const yearObj = allReportsByYear[selectedYear] || {};
       const records = yearObj.records || [];
 
       document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
-      fillSelect("filterMonth", [...new Set(records.map(r => r.month).filter(Boolean))].sort(), "Tất cả các tháng", m => `Tháng ${m}`);
-      populateWeekOptions();
-      fillSelect("filterDomain", [...new Set(records.map(r => r.domain).filter(Boolean))].sort(), "Tất cả Domain");
-      fillSelect("filterTeam", [...new Set(records.map(r => r.team).filter(Boolean))].sort(), "Tất cả Team");
-      fillSelect("filterAssignee", [...new Set(records.map(r => r.assignee).filter(Boolean))].sort(), "Tất cả nhân sự");
-      fillSelect("filterChannel", [...new Set(records.map(r => r.channel).filter(Boolean))].sort(), "Tất cả kênh");
+      fillSelect("filterMonth", [...new Set(records.map(r => r.month).filter(Boolean))].sort(), "Tất cả các tháng", m => `Tháng ${m}`, forceDefault);
+      populateWeekOptions(forceDefault);
+      fillSelect("filterDomain", [...new Set(records.map(r => r.domain).filter(Boolean))].sort(), "Tất cả Domain", x => x, forceDefault);
+      fillSelect("filterTeam", [...new Set(records.map(r => r.team).filter(Boolean))].sort(), "Tất cả Team", x => x, forceDefault);
+      fillSelect("filterAssignee", [...new Set(records.map(r => r.assignee).filter(Boolean))].sort(), "Tất cả nhân sự", x => x, forceDefault);
+      fillSelect("filterChannel", [...new Set(records.map(r => r.channel).filter(Boolean))].sort(), "Tất cả kênh", x => x, forceDefault);
     }
 
-    function fillSelect(id, items, defaultLabel, labelFn = x => x) {
+    function fillSelect(id, items, defaultLabel, labelFn = x => x, forceDefault = false) {
       const sel = document.getElementById(id);
       const prev = sel.value;
       sel.innerHTML = `<option value="ALL">${defaultLabel}</option>` + items.map(v => `<option value="${v}">${labelFn(v)}</option>`).join("");
-      if (items.includes(prev)) sel.value = prev;
+      if (!forceDefault && items.includes(prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = "ALL";
+      }
     }
 
     function readCurrentFormFilters() {
@@ -801,20 +857,15 @@
       XLSX.writeFile(workbook, `BaoCao_SLA_${appliedFilters.year}_${stamp}.xlsx`);
     });
 
-    document.getElementById("filterYear").addEventListener("change", () => populateFilterOptions());
-    document.getElementById("filterMonth").addEventListener("change", () => populateWeekOptions());
+    document.getElementById("filterYear").addEventListener("change", () => populateFilterOptions(true));
+    document.getElementById("filterMonth").addEventListener("change", () => populateWeekOptions(true));
     document.getElementById("filterForm").addEventListener("submit", (e) => {
       e.preventDefault();
       appliedFilters = readCurrentFormFilters();
       renderDashboard();
     });
     document.getElementById("btnResetFilter").addEventListener("click", () => {
-      document.getElementById("filterKeyword").value = "";
-      document.getElementById("filterMonth").value = "ALL";
-      populateWeekOptions();
-      ["filterWeek", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => { document.getElementById(id).value = "ALL"; });
-      appliedFilters = readCurrentFormFilters();
-      renderDashboard();
+      resetAllFiltersToDefault(true);
     });
   </script>
 </body>
