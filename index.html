@@ -22,12 +22,28 @@
       overflow: hidden !important;
       opacity: 0;
     }
+    @keyframes fadeInSmooth {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInSmooth 0.25s ease-out forwards;
+    }
   </style>
 </head>
 <body class="text-slate-800">
 
+  <!-- MÀN HÌNH CHỜ XÁC THỰC MƯỢT MÀ (TRÁNH NHÁY LOGIN KHI F5) -->
+  <div id="authLoadingScreen" class="min-h-screen flex flex-col items-center justify-center bg-slate-900 text-white px-4">
+    <div class="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center mb-4 shadow-lg">
+      <div class="w-8 h-8 border-4 border-sky-400 border-t-transparent rounded-full animate-spin"></div>
+    </div>
+    <div class="text-sm font-bold tracking-wide text-slate-100">TEKO SUPPORT DASHBOARD</div>
+    <p class="mt-1.5 text-xs text-slate-400 tracking-wider">Đang kiểm tra phiên đăng nhập &amp; tải dữ liệu...</p>
+  </div>
+
   <!-- MÀN HÌNH ĐĂNG NHẬP GOOGLE -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-slate-900 px-4">
+  <div id="loginScreen" class="hidden min-h-screen flex items-center justify-center bg-slate-900 px-4 animate-fade-in">
     <div class="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
       <div class="w-14 h-14 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl font-bold mx-auto shadow-md">
         📊
@@ -56,7 +72,7 @@
   </div>
 
   <!-- GIAO DIỆN DASHBOARD CHÍNH -->
-  <div id="dashboardApp" class="hidden min-h-screen flex flex-col lg:flex-row">
+  <div id="dashboardApp" class="hidden min-h-screen flex flex-col lg:flex-row animate-fade-in">
     <!-- SIDEBAR & BỘ LỌC -->
     <aside id="sidebarFilter" class="w-full lg:w-72 bg-slate-900 text-white flex-shrink-0 p-5 flex flex-col justify-between">
       <div>
@@ -468,6 +484,7 @@
       };
     }
 
+    const authLoadingScreen = document.getElementById("authLoadingScreen");
     const loginScreen = document.getElementById("loginScreen");
     const dashboardApp = document.getElementById("dashboardApp");
     const loginErrorMsg = document.getElementById("loginErrorMsg");
@@ -546,10 +563,12 @@
         isFirstLoad = true;
         resetAllFiltersToDefault(false);
 
+        authLoadingScreen.classList.add("hidden");
         loginScreen.classList.add("hidden");
         dashboardApp.classList.remove("hidden");
         startRealtimeListener();
       } else {
+        authLoadingScreen.classList.add("hidden");
         dashboardApp.classList.add("hidden");
         loginScreen.classList.remove("hidden");
       }
@@ -666,7 +685,6 @@
       };
     }
 
-    // Lọc bản ghi theo thuộc tính chung (Domain, Team, Người xử lý, Kênh, Từ khóa)
     function filterByCommonAttributes(records, filters) {
       const { keyword, domain, team, assignee, channel } = filters;
       return records.filter(r => {
@@ -685,7 +703,6 @@
     function renderDashboard() {
       const { year, month, week } = appliedFilters;
 
-      // Nếu chưa chọn năm -> hiển thị trạng thái 0.0% và chờ chọn năm
       if (!year) {
         currentFilteredRecords = [];
         document.getElementById("lastUpdated").textContent = "--:--:--";
@@ -752,13 +769,12 @@
       updateAlertTable(filtered);
     }
 
-    // KHU VỰC SO SÁNH GIỮA CÁC TUẦN, CÁC THÁNG VÀ CÁC NĂM
     function updateComparisonSection() {
       const subtitleEl = document.getElementById("compareSubtitle");
       const tbody = document.getElementById("compareTableBody");
       const { year, month } = appliedFilters;
 
-      let groups = []; // [{ key, label, records }]
+      let groups = [];
 
       if (compareMode === "year") {
         const years = Object.keys(allReportsByYear).sort();
@@ -786,7 +802,6 @@
             records: yearRecords.filter(r => r.month === m)
           }));
         } else {
-          // compareMode === "week"
           const scopedRecords = month !== "ALL"
             ? yearRecords.filter(r => r.month === month)
             : yearRecords;
