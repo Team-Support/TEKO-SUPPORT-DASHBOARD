@@ -444,11 +444,11 @@
 
         const yearSelect = document.getElementById("filterYear");
         const currentSelectedYear = yearSelect.value;
-        const years = Object.keys(allReportsByYear).sort().reverse();
+        const years = Object.keys(allReportsByYear).sort();
 
         yearSelect.innerHTML = years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
         if (years.includes(currentSelectedYear)) yearSelect.value = currentSelectedYear;
-        else if (years.length > 0) yearSelect.value = years[0];
+        else if (years.length > 0) yearSelect.value = years[years.length - 1];
 
         if (isFirstLoad) { appliedFilters.year = yearSelect.value; isFirstLoad = false; }
 
