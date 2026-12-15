@@ -499,14 +499,20 @@
 
         const yearSelect = document.getElementById("filterYear");
         const currentSelectedYear = yearSelect.value;
-        // Sắp xếp năm cũ ở trên, năm mới ở dưới (VD: 2026 -> 2027)
         const years = Object.keys(allReportsByYear).sort();
 
         yearSelect.innerHTML = years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
-        if (years.includes(currentSelectedYear)) yearSelect.value = currentSelectedYear;
-        else if (years.length > 0) yearSelect.value = years[years.length - 1];
 
-        if (isFirstLoad) { appliedFilters.year = yearSelect.value; isFirstLoad = false; }
+        if (isFirstLoad) {
+          yearSelect.value = years.length > 0 ? years[years.length - 1] : "2026";
+          appliedFilters.year = yearSelect.value;
+          isFirstLoad = false;
+        } else if (years.includes(currentSelectedYear)) {
+          yearSelect.value = currentSelectedYear;
+        } else if (years.length > 0) {
+          yearSelect.value = years[years.length - 1];
+          appliedFilters.year = yearSelect.value;
+        }
 
         populateFilterOptions();
         renderDashboard();
