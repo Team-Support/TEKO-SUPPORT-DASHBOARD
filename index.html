@@ -42,13 +42,23 @@
         </div>
 
         <!-- BỘ LỌC ĐỘNG -->
-        <div class="mt-6 space-y-3.5">
+        <form id="filterForm" class="mt-6 space-y-3.5">
           <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Bộ lọc dữ liệu</div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Tìm nhanh (Mã ID / Từ khóa)</label>
+            <input
+              id="filterKeyword"
+              type="text"
+              placeholder="VD: 3678596, Quản lý đơn..."
+              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+            />
+          </div>
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Năm báo cáo (Tab Sheet)</label>
             <select id="filterYear" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="2026">2026 (Report_2026)</option>
+              <option value="2026">Năm 2026 (Report_2026)</option>
             </select>
           </div>
 
@@ -87,14 +97,29 @@
             </select>
           </div>
 
-          <button id="btnResetFilter" class="w-full mt-2 py-2 px-3 bg-slate-700 hover:bg-slate-600 text-xs font-medium rounded-lg transition">
-            Đặt lại tất cả bộ lọc
-          </button>
-        </div>
+          <!-- NÚT TÌM KIẾM & ĐẶT LẠI -->
+          <div class="pt-2 space-y-2">
+            <button
+              type="submit"
+              id="btnSearchFilter"
+              class="w-full py-2.5 px-3 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-sm font-semibold text-white rounded-lg shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <span>🔍</span> Tìm kiếm
+            </button>
+
+            <button
+              type="button"
+              id="btnResetFilter"
+              class="w-full py-2 px-3 bg-slate-700 hover:bg-slate-600 text-xs font-medium text-slate-200 rounded-lg transition"
+            >
+              Đặt lại tất cả bộ lọc
+            </button>
+          </div>
+        </form>
       </div>
 
       <div class="mt-8 pt-4 border-t border-slate-800 text-[11px] text-slate-500">
-        Dữ liệu tự động cập nhật ngay khi có chỉnh sửa trên Google Sheet.
+        Chọn điều kiện lọc và bấm <strong>Tìm kiếm</strong> để cập nhật báo cáo.
       </div>
     </aside>
 
@@ -116,7 +141,7 @@
         <div class="card p-4 border-l-4 border-l-sky-500">
           <div class="text-xs font-medium text-slate-500 uppercase">Tổng Ticket Nhận</div>
           <div id="kpiTotal" class="text-2xl font-bold text-slate-800 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Theo bộ lọc hiện tại</div>
+          <div class="text-xs text-slate-400 mt-1">Theo bộ lọc đã tìm</div>
         </div>
 
         <div class="card p-4 border-l-4 border-l-emerald-500">
@@ -227,9 +252,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // =========================================================================
-    // CẤU HÌNH FIREBASE CỦA BẠN (Thay databaseURL bằng URL Realtime Database của bạn)
-    // =========================================================================
     const firebaseConfig = {
       databaseURL: "https://dasboard-report-3a603-default-rtdb.asia-southeast1.firebasedatabase.app"
     };
@@ -239,8 +261,19 @@
 
     let allReportsByYear = {};
     let charts = {};
+    let isFirstLoad = true;
 
-    // Lắng nghe toàn bộ nhánh /reports theo thời gian thực
+    // Lưu trạng thái bộ lọc đã được áp dụng (chỉ đổi khi bấm Tìm kiếm hoặc Đặt lại)
+    let appliedFilters = {
+      keyword: "",
+      year: "2026",
+      month: "ALL",
+      domain: "ALL",
+      team: "ALL",
+      assignee: "ALL",
+      channel: "ALL"
+    };
+
     const reportsRef = ref(db, "reports");
     onValue(reportsRef, (snapshot) => {
       const val = snapshot.val();
@@ -254,7 +287,6 @@
       allReportsByYear = val;
       connEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Real-Time`;
 
-      // Cập nhật danh sách Năm (2026, 2027...) từ các tab Sheet đã đẩy lên
       const yearSelect = document.getElementById("filterYear");
       const currentSelectedYear = yearSelect.value;
       const years = Object.keys(allReportsByYear).sort().reverse();
@@ -262,6 +294,13 @@
       yearSelect.innerHTML = years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
       if (years.includes(currentSelectedYear)) {
         yearSelect.value = currentSelectedYear;
+      } else if (years.length > 0) {
+        yearSelect.value = years[0];
+      }
+
+      if (isFirstLoad) {
+        appliedFilters.year = yearSelect.value;
+        isFirstLoad = false;
       }
 
       populateFilterOptions();
@@ -271,7 +310,6 @@
       console.error("Firebase Error:", error);
     });
 
-    // Đổ dữ liệu động vào các ô Filter dựa trên năm đang chọn
     function populateFilterOptions() {
       const selectedYear = document.getElementById("filterYear").value;
       const yearObj = allReportsByYear[selectedYear] || {};
@@ -294,23 +332,36 @@
       if (items.includes(prev)) sel.value = prev;
     }
 
-    // Lọc dữ liệu và cập nhật toàn bộ KPI + Biểu đồ + Bảng
-    function renderDashboard() {
-      const selectedYear = document.getElementById("filterYear").value;
-      const fMonth = document.getElementById("filterMonth").value;
-      const fDomain = document.getElementById("filterDomain").value;
-      const fTeam = document.getElementById("filterTeam").value;
-      const fAssignee = document.getElementById("filterAssignee").value;
-      const fChannel = document.getElementById("filterChannel").value;
+    function readCurrentFormFilters() {
+      return {
+        keyword: document.getElementById("filterKeyword").value.trim().toLowerCase(),
+        year: document.getElementById("filterYear").value,
+        month: document.getElementById("filterMonth").value,
+        domain: document.getElementById("filterDomain").value,
+        team: document.getElementById("filterTeam").value,
+        assignee: document.getElementById("filterAssignee").value,
+        channel: document.getElementById("filterChannel").value
+      };
+    }
 
-      const rawRecords = (allReportsByYear[selectedYear] && allReportsByYear[selectedYear].records) || [];
+    function renderDashboard() {
+      const { keyword, year, month, domain, team, assignee, channel } = appliedFilters;
+
+      const yearObj = allReportsByYear[year] || {};
+      document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
+
+      const rawRecords = yearObj.records || [];
 
       const filtered = rawRecords.filter(r => {
-        if (fMonth !== "ALL" && r.month !== fMonth) return false;
-        if (fDomain !== "ALL" && r.domain !== fDomain) return false;
-        if (fTeam !== "ALL" && r.team !== fTeam) return false;
-        if (fAssignee !== "ALL" && r.assignee !== fAssignee) return false;
-        if (fChannel !== "ALL" && r.channel !== fChannel) return false;
+        if (month !== "ALL" && r.month !== month) return false;
+        if (domain !== "ALL" && r.domain !== domain) return false;
+        if (team !== "ALL" && r.team !== team) return false;
+        if (assignee !== "ALL" && r.assignee !== assignee) return false;
+        if (channel !== "ALL" && r.channel !== channel) return false;
+        if (keyword) {
+          const searchPool = `${r.id} ${r.domain} ${r.assignee} ${r.req_group} ${r.req_type} ${r.status}`.toLowerCase();
+          if (!searchPool.includes(keyword)) return false;
+        }
         return true;
       });
 
@@ -357,7 +408,6 @@
         if (r.sla_status === "Fail") map[d].late++;
       });
 
-      // Sắp xếp theo ngày dd-MM-yyyy
       const labels = Object.keys(map).sort((a, b) => {
         const pa = a.split("-").reverse().join("-");
         const pb = b.split("-").reverse().join("-");
@@ -501,18 +551,25 @@
       });
     }
 
-    // Sự kiện thay đổi bộ lọc
+    // Khi đổi Năm thì cập nhật danh sách Tháng/Domain/Nhân sự tương ứng của năm đó
     document.getElementById("filterYear").addEventListener("change", () => {
       populateFilterOptions();
+    });
+
+    // Bấm nút Tìm kiếm (hoặc nhấn Enter) mới lọc và vẽ lại Dashboard
+    document.getElementById("filterForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      appliedFilters = readCurrentFormFilters();
       renderDashboard();
     });
-    ["filterMonth", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => {
-      document.getElementById(id).addEventListener("change", renderDashboard);
-    });
+
+    // Bấm Đặt lại tất cả bộ lọc
     document.getElementById("btnResetFilter").addEventListener("click", () => {
+      document.getElementById("filterKeyword").value = "";
       ["filterMonth", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => {
         document.getElementById(id).value = "ALL";
       });
+      appliedFilters = readCurrentFormFilters();
       renderDashboard();
     });
   </script>
