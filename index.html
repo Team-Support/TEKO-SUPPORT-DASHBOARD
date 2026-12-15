@@ -74,7 +74,7 @@
 
   <!-- GIAO DIỆN DASHBOARD CHÍNH -->
   <div id="dashboardApp" class="hidden min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row animate-fade-in">
-    <!-- SIDEBAR ĐIỀU HƯỚNG (CHỈ CHỨA 2 MENU CHÍNH) -->
+    <!-- SIDEBAR ĐIỀU HƯỚNG (3 MENU CHÍNH) -->
     <aside id="sidebarFilter" class="w-full lg:w-64 lg:h-full lg:overflow-y-auto bg-slate-900 text-white flex-shrink-0 p-5 flex flex-col justify-between">
       <div>
         <div class="flex items-center gap-3 pb-4 border-b border-slate-700">
@@ -99,20 +99,32 @@
           </div>
         </div>
 
-        <!-- 2 MENU CHÍNH -->
+        <!-- 3 MENU CHÍNH -->
         <div class="mt-6">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Menu chức năng</div>
           <nav class="space-y-2">
             <button
               type="button"
+              id="navHome"
+              data-menu="home"
+              class="nav-menu-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold bg-sky-600 text-white shadow-sm transition text-left"
+            >
+              <span class="text-base">🏠</span>
+              <div>
+                <div>Trang chủ</div>
+                <div class="nav-subtext text-[10px] font-normal text-sky-100 mt-0.5">Màn hình chào mừng</div>
+              </div>
+            </button>
+            <button
+              type="button"
               id="navReportOverview"
               data-menu="overview"
-              class="nav-menu-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold bg-sky-600 text-white shadow-sm transition text-left"
+              class="nav-menu-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition text-left"
             >
               <span class="text-base">📊</span>
               <div>
                 <div>Báo cáo tổng hợp</div>
-                <div class="text-[10px] font-normal text-sky-100 mt-0.5">KPI, xu hướng &amp; chi tiết ticket</div>
+                <div class="nav-subtext text-[10px] font-normal text-slate-400 mt-0.5">KPI, xu hướng &amp; chi tiết ticket</div>
               </div>
             </button>
             <button
@@ -124,7 +136,7 @@
               <span class="text-base">⚖️</span>
               <div>
                 <div>So sánh sản lượng</div>
-                <div class="text-[10px] font-normal text-slate-400 mt-0.5">Đối chiếu tuần, tháng &amp; năm</div>
+                <div class="nav-subtext text-[10px] font-normal text-slate-400 mt-0.5">Đối chiếu tuần, tháng &amp; năm</div>
               </div>
             </button>
           </nav>
@@ -136,10 +148,10 @@
       </div>
     </aside>
 
-    <!-- KHU VỰC HIỂN THỊ CHÍNH (CHỨA BỘ LỌC BÊN TRONG TỪNG TAB) -->
-    <main class="flex-1 lg:h-full p-5 lg:p-7 overflow-y-auto">
+    <!-- KHU VỰC HIỂN THỊ CHÍNH -->
+    <main class="flex-1 lg:h-full p-5 lg:p-7 overflow-y-auto flex flex-col">
       <!-- THANH ĐIỀU KHIỂN TRÊN CÙNG -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 flex-shrink-0">
         <div class="flex items-center gap-2.5">
           <button id="btnToggleSidebar" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold shadow-sm transition">
             <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -148,7 +160,7 @@
             <span id="textToggleSidebar">Ẩn menu</span>
           </button>
 
-          <button id="btnExportExcel" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
+          <button id="btnExportExcel" type="button" class="hidden inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
@@ -168,8 +180,17 @@
         </div>
       </div>
 
-      <!-- Header Banner -->
-      <div class="bg-gradient-to-r from-sky-700 to-cyan-600 rounded-xl p-5 text-white shadow-sm mb-5">
+      <!-- ========================================================= -->
+      <!-- VIEW 0: TRANG CHỦ (CHỈ HIỆN DÒNG CHỮ CHÚC CĂN GIỮA)        -->
+      <!-- ========================================================= -->
+      <div id="viewHome" class="flex-1 flex items-center justify-center min-h-[65vh] animate-fade-in">
+        <p class="text-2xl sm:text-3xl font-bold text-slate-700 text-center tracking-wide px-4">
+          Chúc bạn một ngày làm việc vui vẻ
+        </p>
+      </div>
+
+      <!-- Header Banner (ẨN Ở TRANG CHỦ, HIỆN Ở BÁO CÁO & SO SÁNH) -->
+      <div id="mainBanner" class="hidden bg-gradient-to-r from-sky-700 to-cyan-600 rounded-xl p-5 text-white shadow-sm mb-5 flex-shrink-0">
         <div class="text-[11px] font-semibold uppercase tracking-widest text-sky-200">
           SUPPORT PERFORMANCE &amp; OPERATION &nbsp;|&nbsp; MONITORING • ANALYTICS • PERFORMANCE • SLA
         </div>
@@ -180,7 +201,7 @@
       <!-- ========================================================= -->
       <!-- VIEW 1: BÁO CÁO TỔNG HỢP (BỘ LỌC NẰM TRỰC TIẾP BÊN TRONG) -->
       <!-- ========================================================= -->
-      <div id="viewOverview" class="animate-fade-in">
+      <div id="viewOverview" class="hidden animate-fade-in">
         <!-- BỘ LỌC DỮ LIỆU NẰM TRONG TRANG BÁO CÁO TỔNG HỢP -->
         <div class="card p-4 lg:p-5 mb-6">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
@@ -267,7 +288,7 @@
         <!-- HÀNG 1: 5 THẺ KPI -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
           <div class="card p-4 border-l-4 border-l-sky-500">
-            <div class="text-xs font-medium text-slate-500 uppercase">Tổng Ticket</div>
+            <div class="text-xs font-medium text-slate-500 uppercase">Tổng Ticket Nhận</div>
             <div id="kpiTotal" class="text-2xl font-bold text-slate-800 mt-1">0</div>
             <div class="text-xs text-slate-400 mt-1">Theo bộ lọc đã tìm</div>
           </div>
@@ -325,7 +346,8 @@
         <div class="card p-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
-              <h3 class="font-bold text-slate-700 text-sm">Danh sách Ticket trễ SLA</h3>
+              <h3 class="font-bold text-slate-700 text-sm">Danh sách Ticket Cần Ưu Tiên (Trễ SLA hoặc Đang mở)</h3>
+              <p class="text-xs text-slate-400">Tự động lọc các ticket có trạng thái Đang mở hoặc Kiểm tra SLA = Fail</p>
             </div>
             <span id="alertTableBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">
               0 ticket cần chú ý
@@ -516,6 +538,9 @@
     }
 
     const LOGIN_DATE_KEY = "teko_dashboard_login_date";
+    const ACTIVE_MENU_KEY = "teko_dashboard_active_menu";
+    const VALID_MENUS = ["home", "overview", "compare"];
+
     const getTodayKey = () => {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -537,30 +562,47 @@
     let charts = {};
     let isFirstLoad = true;
     let dbListenerRef = null;
-    let activeMenu = "overview"; // "overview" | "compare"
+    let activeMenu = "home"; // "home" | "overview" | "compare"
     let compareMode = "week"; // "week" | "month" | "year"
     let compareGroupMap = new Map();
     let appliedFilters = getDefaultFilters();
 
     function switchMainMenu(menu) {
-      activeMenu = menu;
+      const targetMenu = VALID_MENUS.includes(menu) ? menu : "home";
+      activeMenu = targetMenu;
+      sessionStorage.setItem(ACTIVE_MENU_KEY, targetMenu);
 
       document.querySelectorAll(".nav-menu-btn").forEach(btn => {
-        const isTarget = btn.getAttribute("data-menu") === menu;
+        const isTarget = btn.getAttribute("data-menu") === targetMenu;
         btn.classList.toggle("bg-sky-600", isTarget);
         btn.classList.toggle("text-white", isTarget);
         btn.classList.toggle("shadow-sm", isTarget);
         btn.classList.toggle("text-slate-300", !isTarget);
         btn.classList.toggle("hover:bg-slate-800", !isTarget);
+        const subEl = btn.querySelector(".nav-subtext");
+        if (subEl) {
+          subEl.classList.toggle("text-sky-100", isTarget);
+          subEl.classList.toggle("text-slate-400", !isTarget);
+        }
       });
 
+      const viewHome = document.getElementById("viewHome");
+      const mainBanner = document.getElementById("mainBanner");
       const viewOverview = document.getElementById("viewOverview");
       const viewCompare = document.getElementById("viewCompare");
       const bannerTitle = document.getElementById("mainBannerTitle");
       const bannerDesc = document.getElementById("mainBannerDesc");
       const exportBtn = document.getElementById("btnExportExcel");
 
-      if (menu === "compare") {
+      if (targetMenu === "home") {
+        viewHome.classList.remove("hidden");
+        mainBanner.classList.add("hidden");
+        viewOverview.classList.add("hidden");
+        viewCompare.classList.add("hidden");
+        exportBtn.classList.add("hidden");
+      } else if (targetMenu === "compare") {
+        viewHome.classList.add("hidden");
+        mainBanner.classList.remove("hidden");
         viewOverview.classList.add("hidden");
         viewCompare.classList.remove("hidden");
         exportBtn.classList.add("hidden");
@@ -570,6 +612,8 @@
         populateComparisonOptions(false);
         setTimeout(() => { if (charts["chartComparison"]) charts["chartComparison"].resize(); }, 50);
       } else {
+        viewHome.classList.add("hidden");
+        mainBanner.classList.remove("hidden");
         viewCompare.classList.add("hidden");
         viewOverview.classList.remove("hidden");
         exportBtn.classList.remove("hidden");
@@ -689,6 +733,7 @@
           await signOut(auth);
         }
         isFirstLoad = true;
+        sessionStorage.removeItem(ACTIVE_MENU_KEY);
         localStorage.setItem(LOGIN_DATE_KEY, getTodayKey());
         await signInWithPopup(auth, createFreshGoogleProvider());
       } catch (err) {
@@ -737,7 +782,10 @@
 
         isFirstLoad = true;
         resetAllFiltersToDefault(false);
-        switchMainMenu("overview");
+
+        // Nếu đang ở một menu và nhấn F5 -> giữ nguyên menu đó; còn nếu mới đăng nhập -> mặc định vào Trang chủ ("home")
+        const savedMenu = sessionStorage.getItem(ACTIVE_MENU_KEY);
+        switchMainMenu(VALID_MENUS.includes(savedMenu) ? savedMenu : "home");
 
         authLoadingScreen.classList.add("hidden");
         loginScreen.classList.add("hidden");
@@ -1161,7 +1209,7 @@
 
       const rows = [
         {
-          name: "Tổng Ticket",
+          name: "Tổng Ticket Nhận",
           a: mA.total.toLocaleString("vi-VN"),
           b: mB.total.toLocaleString("vi-VN"),
           diff: formatDiff(mA.total, mB.total, "", false),
@@ -1326,7 +1374,7 @@
       });
     }
 
-    // SỰ KIỆN CHUYỂN ĐỔI 2 MENU CHÍNH TRÊN SIDEBAR
+    // SỰ KIỆN CHUYỂN ĐỔI 3 MENU CHÍNH TRÊN SIDEBAR
     document.querySelectorAll(".nav-menu-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         switchMainMenu(btn.getAttribute("data-menu"));
