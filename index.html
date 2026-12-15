@@ -92,9 +92,9 @@
           </div>
 
           <div>
-            <label class="block text-xs text-slate-300 mb-1">Năm báo cáo (Tab Sheet)</label>
+            <label class="block text-xs text-slate-300 mb-1">Năm báo cáo (Tab Sheet) <span class="text-rose-400">*</span></label>
             <select id="filterYear" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
-              <option value="2026">Năm 2026 (Report_2026)</option>
+              <option value="">Chọn năm</option>
             </select>
           </div>
 
@@ -144,6 +144,9 @@
             <button type="submit" id="btnSearchFilter" class="w-full py-2.5 px-3 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-sm font-semibold text-white rounded-lg shadow-sm transition flex items-center justify-center gap-2">
               <span>🔍</span> Tìm kiếm
             </button>
+            <p id="filterWarningMsg" class="hidden text-xs text-amber-300 bg-amber-950/90 border border-amber-500/60 rounded-lg px-3 py-2 text-center font-medium">
+              ⚠️ Vui lòng chọn năm báo cáo
+            </p>
             <button type="button" id="btnResetFilter" class="w-full py-2 px-3 bg-slate-700 hover:bg-slate-600 text-xs font-medium text-slate-200 rounded-lg transition">
               Đặt lại tất cả bộ lọc
             </button>
@@ -259,6 +262,50 @@
         </div>
       </div>
 
+      <!-- HÀNG 3.5: SO SÁNH HIỆU SUẤT GIỮA CÁC TUẦN, CÁC THÁNG VÀ CÁC NĂM -->
+      <div class="card p-5 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-bold text-slate-700 text-sm">So sánh Sản lượng &amp; SLA giữa các kỳ</h3>
+            <p id="compareSubtitle" class="text-xs text-slate-400">Vui lòng chọn năm báo cáo để xem so sánh chi tiết</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200 self-start sm:self-auto">
+            <button type="button" data-compare-mode="week" class="btn-compare-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-sky-600 text-white shadow-sm transition">
+              Theo Tuần
+            </button>
+            <button type="button" data-compare-mode="month" class="btn-compare-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-800 transition">
+              Theo Tháng
+            </button>
+            <button type="button" data-compare-mode="year" class="btn-compare-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-800 transition">
+              Giữa các Năm
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-6 h-64">
+            <canvas id="chartComparison"></canvas>
+          </div>
+          <div class="lg:col-span-6 overflow-x-auto max-h-64 border border-slate-200 rounded-lg">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-3">Kỳ báo cáo</th>
+                  <th class="py-2 px-2 text-right">Tổng</th>
+                  <th class="py-2 px-2 text-right">Đã đóng</th>
+                  <th class="py-2 px-2 text-right">Trễ SLA</th>
+                  <th class="py-2 px-2 text-right">Đạt SLA</th>
+                  <th class="py-2 px-3 text-right">So kỳ trước</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có dữ liệu so sánh</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- HÀNG 4: BẢNG TICKET CẦN CHÚ Ý -->
       <div class="card p-5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
@@ -286,7 +333,7 @@
               </tr>
             </thead>
             <tbody id="alertTableBody" class="divide-y divide-slate-100 text-xs">
-              <tr><td colspan="8" class="py-6 text-center text-slate-400">Đang tải dữ liệu từ Firebase...</td></tr>
+              <tr><td colspan="8" class="py-6 text-center text-slate-400">Vui lòng chọn năm báo cáo và bấm Tìm kiếm...</td></tr>
             </tbody>
           </table>
         </div>
@@ -310,82 +357,73 @@
       appId: "1:615872408755:web:0eb43bdcc30e049fbdd4c6"
     };
 
-    // 1. Các đuôi email công ty được vào tự động
-    const ALLOWED_DOMAINS = [
-      "@teko.vn", "@phongvu.vn"
-    ];
-
-    // 2. Danh sách ngoại lệ cho Sếp lớn hoặc tài khoản dùng đuôi email khác
-    const VIP_EMAILS = [
-      "duc5022018@gmail.com"
-    ];
+    const ALLOWED_DOMAINS = ["@teko.vn", "@phongvu.vn"];
+    const VIP_EMAILS = ["duc5022018@gmail.com"];
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // Ép Chart.js luôn dùng màu chữ đen đậm và độ phân giải sắc nét nhất
     Chart.defaults.color = "#0f172a";
     Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
     Chart.defaults.font.weight = "600";
 
-    // Tạo mới GoogleAuthProvider mỗi lần đăng nhập để luôn bật hộp thoại chọn danh sách tài khoản
     function createFreshGoogleProvider() {
       const p = new GoogleAuthProvider();
-      p.setCustomParameters({
-        prompt: "select_account"
-      });
+      p.setCustomParameters({ prompt: "select_account" });
       return p;
     }
 
-    // Quản lý phiên đăng nhập theo ngày (qua 00:00 sang ngày mới bắt đăng nhập lại)
     const LOGIN_DATE_KEY = "teko_dashboard_login_date";
     const getTodayKey = () => {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     };
 
-    const getDefaultFilters = () => {
-      const years = Object.keys(allReportsByYear).sort();
-      const latestYear = years.length > 0 ? years[years.length - 1] : "2026";
-      return {
-        keyword: "",
-        year: latestYear,
-        month: "ALL",
-        week: "ALL",
-        domain: "ALL",
-        team: "ALL",
-        assignee: "ALL",
-        channel: "ALL"
-      };
-    };
+    const getDefaultFilters = () => ({
+      keyword: "",
+      year: "",
+      month: "ALL",
+      week: "ALL",
+      domain: "ALL",
+      team: "ALL",
+      assignee: "ALL",
+      channel: "ALL"
+    });
 
     let allReportsByYear = {};
     let currentFilteredRecords = [];
     let charts = {};
     let isFirstLoad = true;
     let dbListenerRef = null;
-
+    let compareMode = "week"; // "week" | "month" | "year"
     let appliedFilters = getDefaultFilters();
 
-    // Đặt lại toàn bộ bộ lọc về mặc định (dùng khi F5, đăng xuất, đăng nhập lại hoặc bấm Đặt lại)
-    function resetAllFiltersToDefault(shouldRender = false) {
-      appliedFilters = getDefaultFilters();
-      document.getElementById("filterKeyword").value = "";
-      const yearSelect = document.getElementById("filterYear");
-      if ([...yearSelect.options].some(opt => opt.value === appliedFilters.year)) {
-        yearSelect.value = appliedFilters.year;
-      }
-      ["filterMonth", "filterWeek", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => {
-        document.getElementById(id).value = "ALL";
-      });
-      if (Object.keys(allReportsByYear).length > 0) {
-        populateFilterOptions(true);
-        if (shouldRender) renderDashboard();
+    function showYearWarning(show) {
+      const warnEl = document.getElementById("filterWarningMsg");
+      const yearEl = document.getElementById("filterYear");
+      if (show) {
+        warnEl.classList.remove("hidden");
+        yearEl.classList.add("border-amber-400", "ring-1", "ring-amber-400");
+      } else {
+        warnEl.classList.add("hidden");
+        yearEl.classList.remove("border-amber-400", "ring-1", "ring-amber-400");
       }
     }
 
-    // Phân tích ngày (hỗ trợ dd-mm-yyyy, dd/mm/yyyy và yyyy-mm-dd)
+    function resetAllFiltersToDefault(shouldRender = false) {
+      appliedFilters = getDefaultFilters();
+      showYearWarning(false);
+      document.getElementById("filterKeyword").value = "";
+      const yearSelect = document.getElementById("filterYear");
+      yearSelect.value = "";
+      ["filterMonth", "filterWeek", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => {
+        document.getElementById(id).value = "ALL";
+      });
+      populateFilterOptions(true);
+      if (shouldRender) renderDashboard();
+    }
+
     function parseRecordDate(record) {
       const raw = String(record.date || record.created_at || "").trim().split(" ")[0];
       if (!raw) return null;
@@ -402,7 +440,6 @@
       return isNaN(dt.getTime()) ? null : dt;
     }
 
-    // Tính số tuần ISO (Thứ Hai -> Chủ Nhật) và nhãn hiển thị kèm khoảng ngày
     function getIsoWeekInfo(record) {
       if (record.week) {
         const wStr = String(record.week).padStart(2, "0");
@@ -435,7 +472,6 @@
     const dashboardApp = document.getElementById("dashboardApp");
     const loginErrorMsg = document.getElementById("loginErrorMsg");
 
-    // Đăng xuất sạch phiên và đặt lại bộ lọc mặc định
     async function clearSessionAndSignOut(message = "") {
       if (dbListenerRef) { off(dbListenerRef); dbListenerRef = null; }
       isFirstLoad = true;
@@ -480,7 +516,6 @@
         const savedDate = localStorage.getItem(LOGIN_DATE_KEY);
         const today = getTodayKey();
 
-        // Nếu đã bước qua ngày mới (khác ngày đăng nhập lưu trước đó) -> Bắt đăng nhập lại
         if (savedDate && savedDate !== today) {
           await clearSessionAndSignOut("Phiên đăng nhập đã hết hạn sang ngày mới. Vui lòng chọn tài khoản để đăng nhập lại.");
           return;
@@ -508,7 +543,6 @@
           avatarEl.classList.add("hidden");
         }
 
-        // Đặt lại bộ lọc về mặc định mỗi lần vào phiên mới hoặc F5
         isFirstLoad = true;
         resetAllFiltersToDefault(false);
 
@@ -521,7 +555,6 @@
       }
     });
 
-    // Tự động kiểm tra mỗi 1 phút: nếu user đang mở tab xuyên đêm qua 00:00 -> tự đẩy ra màn hình đăng nhập
     setInterval(async () => {
       const savedDate = localStorage.getItem(LOGIN_DATE_KEY);
       if (auth.currentUser && savedDate && savedDate !== getTodayKey()) {
@@ -548,31 +581,22 @@
         const currentSelectedYear = yearSelect.value;
         const years = Object.keys(allReportsByYear).sort();
 
-        yearSelect.innerHTML = years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
+        yearSelect.innerHTML = `<option value="">Chọn năm</option>` +
+          years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
 
         if (isFirstLoad) {
-          const latestYear = years.length > 0 ? years[years.length - 1] : "2026";
-          yearSelect.value = latestYear;
+          yearSelect.value = "";
           document.getElementById("filterKeyword").value = "";
-          appliedFilters = {
-            keyword: "",
-            year: latestYear,
-            month: "ALL",
-            week: "ALL",
-            domain: "ALL",
-            team: "ALL",
-            assignee: "ALL",
-            channel: "ALL"
-          };
+          appliedFilters = getDefaultFilters();
           populateFilterOptions(true);
           isFirstLoad = false;
-        } else if (years.includes(currentSelectedYear)) {
+        } else if (currentSelectedYear && years.includes(currentSelectedYear)) {
           yearSelect.value = currentSelectedYear;
           populateFilterOptions(false);
-        } else if (years.length > 0) {
-          yearSelect.value = years[years.length - 1];
-          appliedFilters.year = yearSelect.value;
-          populateFilterOptions(false);
+        } else {
+          yearSelect.value = "";
+          appliedFilters.year = "";
+          populateFilterOptions(true);
         }
 
         renderDashboard();
@@ -585,7 +609,7 @@
     function populateWeekOptions(forceDefault = false) {
       const selectedYear = document.getElementById("filterYear").value;
       const selectedMonth = document.getElementById("filterMonth").value;
-      const yearObj = allReportsByYear[selectedYear] || {};
+      const yearObj = selectedYear ? (allReportsByYear[selectedYear] || {}) : {};
       const records = yearObj.records || [];
 
       const scopedRecords = selectedMonth === "ALL"
@@ -606,7 +630,7 @@
 
     function populateFilterOptions(forceDefault = false) {
       const selectedYear = document.getElementById("filterYear").value;
-      const yearObj = allReportsByYear[selectedYear] || {};
+      const yearObj = selectedYear ? (allReportsByYear[selectedYear] || {}) : {};
       const records = yearObj.records || [];
 
       document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
@@ -642,15 +666,10 @@
       };
     }
 
-    function renderDashboard() {
-      const { keyword, year, month, week, domain, team, assignee, channel } = appliedFilters;
-      const yearObj = allReportsByYear[year] || {};
-      document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
-
-      const rawRecords = yearObj.records || [];
-      const filtered = rawRecords.filter(r => {
-        if (month !== "ALL" && r.month !== month) return false;
-        if (week !== "ALL" && getIsoWeekInfo(r).key !== week) return false;
+    // Lọc bản ghi theo thuộc tính chung (Domain, Team, Người xử lý, Kênh, Từ khóa)
+    function filterByCommonAttributes(records, filters) {
+      const { keyword, domain, team, assignee, channel } = filters;
+      return records.filter(r => {
         if (domain !== "ALL" && r.domain !== domain) return false;
         if (team !== "ALL" && r.team !== team) return false;
         if (assignee !== "ALL" && r.assignee !== assignee) return false;
@@ -661,11 +680,51 @@
         }
         return true;
       });
+    }
+
+    function renderDashboard() {
+      const { year, month, week } = appliedFilters;
+
+      // Nếu chưa chọn năm -> hiển thị trạng thái chờ chọn năm
+      if (!year) {
+        currentFilteredRecords = [];
+        document.getElementById("lastUpdated").textContent = "--:--:--";
+        document.getElementById("badgeRecordCount").textContent = "0";
+        document.getElementById("kpiTotal").textContent = "0";
+        document.getElementById("kpiClosed").textContent = "0";
+        document.getElementById("kpiClosedRate").textContent = "0.0% hoàn thành";
+        document.getElementById("kpiOpen").textContent = "0";
+        document.getElementById("kpiSlaRate").textContent = "100.0%";
+        document.getElementById("kpiAvgTime").textContent = "TB xử lý: 0.0 giờ";
+        document.getElementById("kpiLate").textContent = "0";
+
+        updateDailyTrendChart([]);
+        updateAssigneeChart([]);
+        updateDomainChart([]);
+        updateReqGroupChart([]);
+        updatePriorityChart([]);
+        updateComparisonSection();
+
+        document.getElementById("alertTableBadge").textContent = "0 ticket cần chú ý";
+        document.getElementById("alertTableBody").innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Vui lòng chọn <strong>Năm báo cáo</strong> ở thanh bên trái và bấm <strong>Tìm kiếm</strong> để hiển thị dữ liệu.</td></tr>`;
+        return;
+      }
+
+      const yearObj = allReportsByYear[year] || {};
+      document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
+
+      const rawRecords = yearObj.records || [];
+      const commonFiltered = filterByCommonAttributes(rawRecords, appliedFilters);
+      const filtered = commonFiltered.filter(r => {
+        if (month !== "ALL" && r.month !== month) return false;
+        if (week !== "ALL" && getIsoWeekInfo(r).key !== week) return false;
+        return true;
+      });
 
       currentFilteredRecords = filtered;
 
       const total = filtered.length;
-      const closed = filtered.filter(r => r.status.toLowerCase().includes("đã đóng")).length;
+      const closed = filtered.filter(r => String(r.status || "").toLowerCase().includes("đã đóng")).length;
       const open = total - closed;
       const late = filtered.filter(r => r.sla_status === "Fail").length;
       const pass = total - late;
@@ -689,7 +748,124 @@
       updateDomainChart(filtered);
       updateReqGroupChart(filtered);
       updatePriorityChart(filtered);
+      updateComparisonSection();
       updateAlertTable(filtered);
+    }
+
+    // KHU VỰC SO SÁNH GIỮA CÁC TUẦN, CÁC THÁNG VÀ CÁC NĂM
+    function updateComparisonSection() {
+      const subtitleEl = document.getElementById("compareSubtitle");
+      const tbody = document.getElementById("compareTableBody");
+      const { year, month } = appliedFilters;
+
+      let groups = []; // [{ key, label, records }]
+
+      if (compareMode === "year") {
+        const years = Object.keys(allReportsByYear).sort();
+        subtitleEl.textContent = "So sánh tổng hợp hiệu suất giữa tất cả các năm trên hệ thống";
+        groups = years.map(y => {
+          const recs = filterByCommonAttributes((allReportsByYear[y] || {}).records || [], appliedFilters);
+          return { key: y, label: `Năm ${y}`, records: recs };
+        });
+      } else {
+        if (!year) {
+          subtitleEl.textContent = "Vui lòng chọn năm báo cáo để xem so sánh theo tuần / tháng";
+          renderChart("chartComparison", "bar", { labels: [], datasets: [] });
+          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa chọn năm báo cáo</td></tr>`;
+          return;
+        }
+
+        const yearRecords = filterByCommonAttributes((allReportsByYear[year] || {}).records || [], appliedFilters);
+
+        if (compareMode === "month") {
+          subtitleEl.textContent = `So sánh hiệu suất giữa các tháng trong Năm ${year}`;
+          const monthSet = [...new Set(yearRecords.map(r => r.month).filter(Boolean))].sort();
+          groups = monthSet.map(m => ({
+            key: m,
+            label: `Tháng ${m}`,
+            records: yearRecords.filter(r => r.month === m)
+          }));
+        } else {
+          // compareMode === "week"
+          const scopedRecords = month !== "ALL"
+            ? yearRecords.filter(r => r.month === month)
+            : yearRecords;
+          subtitleEl.textContent = month !== "ALL"
+            ? `So sánh các tuần trong Tháng ${month}/${year}`
+            : `So sánh các tuần trong Năm ${year}`;
+
+          const weekMap = new Map();
+          scopedRecords.forEach(r => {
+            const info = getIsoWeekInfo(r);
+            if (!info.key) return;
+            if (!weekMap.has(info.key)) {
+              weekMap.set(info.key, { key: info.key, label: `Tuần ${info.key}`, records: [] });
+            }
+            weekMap.get(info.key).records.push(r);
+          });
+          groups = [...weekMap.values()].sort((a, b) => a.key.localeCompare(b.key));
+        }
+      }
+
+      if (groups.length === 0) {
+        renderChart("chartComparison", "bar", { labels: [], datasets: [] });
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Không có dữ liệu phù hợp để so sánh</td></tr>`;
+        return;
+      }
+
+      const stats = groups.map((g, idx) => {
+        const total = g.records.length;
+        const closed = g.records.filter(r => String(r.status || "").toLowerCase().includes("đã đóng")).length;
+        const late = g.records.filter(r => r.sla_status === "Fail").length;
+        const passRate = total > 0 ? (((total - late) / total) * 100).toFixed(1) : "100.0";
+        const prevTotal = idx > 0 ? groups[idx - 1].records.length : null;
+        return { label: g.label, total, closed, late, passRate, prevTotal };
+      });
+
+      renderChart("chartComparison", "bar", {
+        labels: stats.map(s => s.label),
+        datasets: [
+          {
+            label: "Tổng Ticket",
+            data: stats.map(s => s.total),
+            backgroundColor: "#0284c7",
+            borderRadius: 5
+          },
+          {
+            label: "Trễ SLA (Fail)",
+            data: stats.map(s => s.late),
+            backgroundColor: "#e11d48",
+            borderRadius: 5
+          }
+        ]
+      });
+
+      tbody.innerHTML = stats.map(s => {
+        let diffHtml = `<span class="text-slate-400">—</span>`;
+        if (s.prevTotal !== null) {
+          const diff = s.total - s.prevTotal;
+          const pct = s.prevTotal > 0 ? ((diff / s.prevTotal) * 100).toFixed(0) : (diff > 0 ? "100" : "0");
+          if (diff > 0) {
+            diffHtml = `<span class="text-sky-600 font-semibold">+${diff} (+${pct}%)</span>`;
+          } else if (diff < 0) {
+            diffHtml = `<span class="text-emerald-600 font-semibold">${diff} (${pct}%)</span>`;
+          } else {
+            diffHtml = `<span class="text-slate-500">0 (0%)</span>`;
+          }
+        }
+
+        const slaColor = Number(s.passRate) >= 95 ? "text-emerald-600" : (Number(s.passRate) >= 85 ? "text-amber-600" : "text-rose-600");
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-semibold text-slate-700">${s.label}</td>
+            <td class="py-2 px-2 text-right font-bold text-slate-800">${s.total.toLocaleString("vi-VN")}</td>
+            <td class="py-2 px-2 text-right text-emerald-600 font-medium">${s.closed.toLocaleString("vi-VN")}</td>
+            <td class="py-2 px-2 text-right text-rose-600 font-semibold">${s.late.toLocaleString("vi-VN")}</td>
+            <td class="py-2 px-2 text-right font-bold ${slaColor}">${s.passRate}%</td>
+            <td class="py-2 px-3 text-right">${diffHtml}</td>
+          </tr>`;
+      }).join("");
     }
 
     function updateDailyTrendChart(data) {
@@ -746,7 +922,7 @@
     }
 
     function updateAlertTable(data) {
-      const alerts = data.filter(r => r.sla_status === "Fail" || !r.status.toLowerCase().includes("đã đóng"));
+      const alerts = data.filter(r => r.sla_status === "Fail" || !String(r.status || "").toLowerCase().includes("đã đóng"));
       document.getElementById("alertTableBadge").textContent = `${alerts.length} ticket cần chú ý`;
       const tbody = document.getElementById("alertTableBody");
       if (alerts.length === 0) {
@@ -757,7 +933,7 @@
         const slaBadge = r.sla_status === "Fail"
           ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">Fail</span>`
           : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Pass</span>`;
-        const statusBadge = r.status.toLowerCase().includes("đã đóng")
+        const statusBadge = String(r.status || "").toLowerCase().includes("đã đóng")
           ? `<span class="text-slate-600">${r.status}</span>`
           : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">${r.status}</span>`;
         return `
@@ -820,22 +996,23 @@
     });
 
     document.getElementById("btnExportExcel").addEventListener("click", () => {
+      if (!appliedFilters.year) {
+        showYearWarning(true);
+        alert("Vui lòng chọn năm báo cáo trước khi xuất Excel!");
+        return;
+      }
       if (!currentFilteredRecords || currentFilteredRecords.length === 0) {
         alert("Không có dữ liệu nào để xuất Excel!");
         return;
       }
 
       const exportRows = currentFilteredRecords.map((r, index) => {
-        // 1. Lấy Số ngày xử lý (ưu tiên giá trị gốc từ Sheet nếu có)
         const processingDays = r.processing_days !== undefined && r.processing_days !== ""
           ? Number(r.processing_days)
           : Math.max(1, Math.ceil((Number(r.duration_hours) || 0) / 24));
 
-        // 2. Xác định định mức SLA theo Team xử lý (Code = 4 ngày, Support = 1 ngày)
         const teamName = String(r.team || "").toLowerCase();
         const slaLimitDays = teamName.includes("code") ? 4 : 1;
-
-        // 3. Tính Số ngày trễ hẹn (chỉ tính số ngày vượt quá định mức SLA, tối thiểu là 0)
         const overdueDays = Math.max(0, processingDays - slaLimitDays);
 
         return {
@@ -857,13 +1034,42 @@
       XLSX.writeFile(workbook, `BaoCao_SLA_${appliedFilters.year}_${stamp}.xlsx`);
     });
 
-    document.getElementById("filterYear").addEventListener("change", () => populateFilterOptions(true));
+    // Chuyển tab So sánh (Tuần / Tháng / Năm)
+    document.querySelectorAll(".btn-compare-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        compareMode = btn.getAttribute("data-compare-mode");
+        document.querySelectorAll(".btn-compare-tab").forEach(b => {
+          b.classList.remove("bg-sky-600", "text-white", "shadow-sm");
+          b.classList.add("text-slate-600");
+        });
+        btn.classList.add("bg-sky-600", "text-white", "shadow-sm");
+        btn.classList.remove("text-slate-600");
+        updateComparisonSection();
+      });
+    });
+
+    document.getElementById("filterYear").addEventListener("change", () => {
+      if (document.getElementById("filterYear").value) {
+        showYearWarning(false);
+      }
+      populateFilterOptions(true);
+    });
     document.getElementById("filterMonth").addEventListener("change", () => populateWeekOptions(true));
+
     document.getElementById("filterForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      appliedFilters = readCurrentFormFilters();
+      const nextFilters = readCurrentFormFilters();
+      if (!nextFilters.year) {
+        showYearWarning(true);
+        alert("Vui lòng chọn năm báo cáo");
+        document.getElementById("filterYear").focus();
+        return;
+      }
+      showYearWarning(false);
+      appliedFilters = nextFilters;
       renderDashboard();
     });
+
     document.getElementById("btnResetFilter").addEventListener("click", () => {
       resetAllFiltersToDefault(true);
     });
