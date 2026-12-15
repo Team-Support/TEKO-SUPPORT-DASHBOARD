@@ -72,12 +72,12 @@
     </div>
   </div>
 
-  <!-- GIAO DIỆN DASHBOARD CHÍNH (KHÓA KHUNG MÀN HÌNH & TÁCH 2 THANH CUỘN ĐỘC LẬP) -->
+  <!-- GIAO DIỆN DASHBOARD CHÍNH -->
   <div id="dashboardApp" class="hidden min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row animate-fade-in">
-    <!-- SIDEBAR & BỘ LỌC (CUỘN ĐỘC LẬP BÊN TRÁI) -->
+    <!-- SIDEBAR: 2 MENU CHÍNH & BỘ LỌC TƯƠNG ỨNG -->
     <aside id="sidebarFilter" class="w-full lg:w-72 lg:h-full lg:overflow-y-auto bg-slate-900 text-white flex-shrink-0 p-5 flex flex-col justify-between">
       <div>
-        <div class="flex items-center gap-3 pb-5 border-b border-slate-700">
+        <div class="flex items-center gap-3 pb-4 border-b border-slate-700">
           <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-lg flex-shrink-0">📊</div>
           <div class="min-w-0">
             <h1 class="font-bold text-sm leading-tight tracking-wide">TEKO SUPPORT DASHBOARD</h1>
@@ -99,9 +99,34 @@
           </div>
         </div>
 
-        <!-- BỘ LỌC ĐỘNG -->
-        <form id="filterForm" autocomplete="off" class="mt-6 space-y-3.5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Bộ lọc dữ liệu</div>
+        <!-- 2 MENU CHÍNH -->
+        <div class="mt-5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Danh mục chức năng</div>
+          <nav class="space-y-1.5">
+            <button
+              type="button"
+              id="navReportOverview"
+              data-menu="overview"
+              class="nav-menu-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-sky-600 text-white shadow-sm transition text-left"
+            >
+              <span class="text-base">📊</span>
+              <span>Báo cáo tổng hợp</span>
+            </button>
+            <button
+              type="button"
+              id="navCompareVolume"
+              data-menu="compare"
+              class="nav-menu-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition text-left"
+            >
+              <span class="text-base">⚖️</span>
+              <span>So sánh sản lượng</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- PANEL 1: BỘ LỌC DỮ LIỆU (HIỂN THỊ KHI CHỌN BÁO CÁO TỔNG HỢP) -->
+        <form id="filterForm" autocomplete="off" class="mt-5 pt-4 border-t border-slate-800 space-y-3.5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sky-400">Bộ lọc dữ liệu</div>
 
           <div>
             <label class="block text-xs text-slate-300 mb-1">Tìm nhanh (Mã ID / Từ khóa)</label>
@@ -169,6 +194,80 @@
             </button>
           </div>
         </form>
+
+        <!-- PANEL 2: BỘ LỌC SO SÁNH SẢN LƯỢNG (HIỂN THỊ KHI CHỌN SO SÁNH SẢN LƯỢNG) -->
+        <form id="compareFilterForm" autocomplete="off" class="hidden mt-5 pt-4 border-t border-slate-800 space-y-3.5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sky-400">Bộ lọc so sánh sản lượng</div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5">Chế độ đối chiếu</label>
+            <div class="grid grid-cols-3 gap-1 bg-slate-800 p-1 rounded-lg border border-slate-700">
+              <button type="button" data-compare-mode="week" class="btn-compare-tab py-1.5 px-2 rounded-md text-xs font-semibold bg-sky-600 text-white transition">
+                Tuần
+              </button>
+              <button type="button" data-compare-mode="month" class="btn-compare-tab py-1.5 px-2 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition">
+                Tháng
+              </button>
+              <button type="button" data-compare-mode="year" class="btn-compare-tab py-1.5 px-2 rounded-md text-xs font-semibold text-slate-300 hover:text-white transition">
+                Năm
+              </button>
+            </div>
+          </div>
+
+          <div id="compareYearWrapper">
+            <label class="block text-xs text-slate-300 mb-1">Năm báo cáo (Tab Sheet) <span class="text-rose-400">*</span></label>
+            <select id="compareYear" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="">Chọn năm</option>
+            </select>
+          </div>
+
+          <div>
+            <label id="labelCompareA" class="block text-xs text-slate-300 mb-1">Kỳ đối chiếu A</label>
+            <select id="selectCompareA" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="">-- Chọn kỳ A --</option>
+            </select>
+          </div>
+
+          <div>
+            <label id="labelCompareB" class="block text-xs text-slate-300 mb-1">Kỳ đối chiếu B</label>
+            <select id="selectCompareB" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="">-- Chọn kỳ B --</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Lọc theo Domain</label>
+            <select id="compareDomain" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="ALL">Tất cả Domain</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Lọc theo Team xử lý</label>
+            <select id="compareTeam" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="ALL">Tất cả Team</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Lọc theo Người xử lý</label>
+            <select id="compareAssignee" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+              <option value="ALL">Tất cả nhân sự</option>
+            </select>
+          </div>
+
+          <div class="pt-2 space-y-2">
+            <button type="submit" id="btnRunCompare" class="w-full py-2.5 px-3 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-sm font-semibold text-white rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+              <span>⚖️</span> So sánh ngay
+            </button>
+            <p id="compareWarningMsg" class="hidden text-xs text-amber-300 bg-amber-950/90 border border-amber-500/60 rounded-lg px-3 py-2 text-center font-medium">
+              ⚠️ Vui lòng chọn năm báo cáo
+            </p>
+            <button type="button" id="btnResetCompare" class="w-full py-2 px-3 bg-slate-700 hover:bg-slate-600 text-xs font-medium text-slate-200 rounded-lg transition">
+              Đặt lại bộ lọc so sánh
+            </button>
+          </div>
+        </form>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-800 text-[11px] text-slate-400 text-center w-full">
@@ -176,7 +275,7 @@
       </div>
     </aside>
 
-    <!-- KHU VỰC HIỂN THỊ CHÍNH (CUỘN ĐỘC LẬP BÊN PHẢI) -->
+    <!-- KHU VỰC HIỂN THỊ CHÍNH -->
     <main class="flex-1 lg:h-full p-5 lg:p-7 overflow-y-auto">
       <!-- THANH ĐIỀU KHIỂN TRÊN CÙNG -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -185,7 +284,7 @@
             <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
-            <span id="textToggleSidebar">Ẩn bộ lọc</span>
+            <span id="textToggleSidebar">Ẩn menu</span>
           </button>
 
           <button id="btnExportExcel" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
@@ -214,162 +313,146 @@
           <div class="text-[11px] font-semibold uppercase tracking-widest text-sky-200">
             SUPPORT PERFORMANCE &amp; OPERATION &nbsp;|&nbsp; MONITORING • ANALYTICS • PERFORMANCE • SLA
           </div>
-          <h2 class="text-xl font-bold mt-1">TEKO SUPPORT DASHBOARD</h2>
-          <p class="text-sky-100 text-sm mt-1">Dashboard quản trị hiệu suất, chất lượng dịch vụ và hoạt động vận hành của Team Support.</p>
+          <h2 id="mainBannerTitle" class="text-xl font-bold mt-1">TEKO SUPPORT DASHBOARD — BÁO CÁO TỔNG HỢP</h2>
+          <p id="mainBannerDesc" class="text-sky-100 text-sm mt-1">Dashboard quản trị hiệu suất, chất lượng dịch vụ và hoạt động vận hành của Team Support.</p>
         </div>
-        <div class="bg-white/15 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-medium flex-shrink-0">
+        <div id="badgeOverviewWrap" class="bg-white/15 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-medium flex-shrink-0">
           Đang hiển thị: <span id="badgeRecordCount" class="font-bold">0</span> ticket
         </div>
       </div>
 
-      <!-- HÀNG 1: 5 THẺ KPI -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
-        <div class="card p-4 border-l-4 border-l-sky-500">
-          <div class="text-xs font-medium text-slate-500 uppercase">Tổng Ticket Nhận</div>
-          <div id="kpiTotal" class="text-2xl font-bold text-slate-800 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Theo bộ lọc đã tìm</div>
-        </div>
-        <div class="card p-4 border-l-4 border-l-emerald-500">
-          <div class="text-xs font-medium text-slate-500 uppercase">Đã Đóng</div>
-          <div id="kpiClosed" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
-          <div id="kpiClosedRate" class="text-xs text-emerald-600 font-medium mt-1">0.0% hoàn thành</div>
-        </div>
-        <div class="card p-4 border-l-4 border-l-amber-500">
-          <div class="text-xs font-medium text-slate-500 uppercase">Đang Mở / Tồn</div>
-          <div id="kpiOpen" class="text-2xl font-bold text-amber-600 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Cần theo dõi xử lý</div>
-        </div>
-        <div class="card p-4 border-l-4 border-l-indigo-500">
-          <div class="text-xs font-medium text-slate-500 uppercase">Tỷ Lệ Đạt SLA (Pass)</div>
-          <div id="kpiSlaRate" class="text-2xl font-bold text-indigo-600 mt-1">0.0%</div>
-          <div id="kpiAvgTime" class="text-xs text-slate-500 mt-1">TB xử lý: 0.0 giờ</div>
-        </div>
-        <div class="card p-4 border-l-4 border-l-rose-500">
-          <div class="text-xs font-medium text-slate-500 uppercase">Trễ Hạn SLA (Fail)</div>
-          <div id="kpiLate" class="text-2xl font-bold text-rose-600 mt-1">0</div>
-          <div class="text-xs text-rose-500 font-medium mt-1">Vượt ngưỡng cam kết</div>
-        </div>
-      </div>
-
-      <!-- HÀNG 2: BIỂU ĐỒ XU HƯỚNG & NHÂN SỰ -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
-        <div class="card p-5 lg:col-span-7">
-          <h3 class="font-bold text-slate-700 text-sm mb-3">Xu hướng Sản lượng Ticket &amp; Ca trễ theo Ngày</h3>
-          <div class="h-64"><canvas id="chartDailyTrend"></canvas></div>
-        </div>
-        <div class="card p-5 lg:col-span-5">
-          <h3 class="font-bold text-slate-700 text-sm mb-3">Sản lượng xử lý theo Nhân sự</h3>
-          <div class="h-64"><canvas id="chartAssignee"></canvas></div>
-        </div>
-      </div>
-
-      <!-- HÀNG 3: BIỂU ĐỒ DOMAIN, NHÓM YÊU CẦU & ƯU TIÊN -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
-        <div class="card p-5 lg:col-span-5">
-          <h3 class="font-bold text-slate-700 text-sm mb-3">Tỷ trọng theo Domain Support</h3>
-          <div class="h-60"><canvas id="chartDomain"></canvas></div>
-        </div>
-        <div class="card p-5 lg:col-span-4">
-          <h3 class="font-bold text-slate-700 text-sm mb-3">Nhóm loại yêu cầu</h3>
-          <div class="h-60"><canvas id="chartReqGroup"></canvas></div>
-        </div>
-        <div class="card p-5 lg:col-span-3">
-          <h3 class="font-bold text-slate-700 text-sm mb-3">Phân bổ Độ ưu tiên</h3>
-          <div class="h-60"><canvas id="chartPriority"></canvas></div>
-        </div>
-      </div>
-
-      <!-- HÀNG 3.5: SO SÁNH HIỆU SUẤT GIỮA 2 TUẦN, 2 THÁNG HOẶC 2 NĂM TÙY CHỌN -->
-      <div class="card p-5 mb-6">
-        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
-          <div>
-            <h3 class="font-bold text-slate-700 text-sm">So sánh Sản lượng &amp; SLA giữa các kỳ</h3>
-            <p id="compareSubtitle" class="text-xs text-slate-400">Vui lòng chọn năm báo cáo và chọn 2 kỳ muốn đối chiếu</p>
+      <!-- ========================================================= -->
+      <!-- VIEW 1: BÁO CÁO TỔNG HỢP                                   -->
+      <!-- ========================================================= -->
+      <div id="viewOverview" class="animate-fade-in">
+        <!-- HÀNG 1: 5 THẺ KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
+          <div class="card p-4 border-l-4 border-l-sky-500">
+            <div class="text-xs font-medium text-slate-500 uppercase">Tổng Ticket Nhận</div>
+            <div id="kpiTotal" class="text-2xl font-bold text-slate-800 mt-1">0</div>
+            <div class="text-xs text-slate-400 mt-1">Theo bộ lọc đã tìm</div>
           </div>
+          <div class="card p-4 border-l-4 border-l-emerald-500">
+            <div class="text-xs font-medium text-slate-500 uppercase">Đã Đóng</div>
+            <div id="kpiClosed" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+            <div id="kpiClosedRate" class="text-xs text-emerald-600 font-medium mt-1">0.0% hoàn thành</div>
+          </div>
+          <div class="card p-4 border-l-4 border-l-amber-500">
+            <div class="text-xs font-medium text-slate-500 uppercase">Đang Mở / Tồn</div>
+            <div id="kpiOpen" class="text-2xl font-bold text-amber-600 mt-1">0</div>
+            <div class="text-xs text-slate-400 mt-1">Cần theo dõi xử lý</div>
+          </div>
+          <div class="card p-4 border-l-4 border-l-indigo-500">
+            <div class="text-xs font-medium text-slate-500 uppercase">Tỷ Lệ Đạt SLA (Pass)</div>
+            <div id="kpiSlaRate" class="text-2xl font-bold text-indigo-600 mt-1">0.0%</div>
+            <div id="kpiAvgTime" class="text-xs text-slate-500 mt-1">TB xử lý: 0.0 giờ</div>
+          </div>
+          <div class="card p-4 border-l-4 border-l-rose-500">
+            <div class="text-xs font-medium text-slate-500 uppercase">Trễ Hạn SLA (Fail)</div>
+            <div id="kpiLate" class="text-2xl font-bold text-rose-600 mt-1">0</div>
+            <div class="text-xs text-rose-500 font-medium mt-1">Vượt ngưỡng cam kết</div>
+          </div>
+        </div>
 
-          <div class="flex flex-wrap items-center gap-2.5">
-            <!-- Nút chuyển chế độ Tuần / Tháng / Năm -->
-            <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200">
-              <button type="button" data-compare-mode="week" class="btn-compare-tab px-3 py-1.5 rounded-md text-xs font-semibold bg-sky-600 text-white shadow-sm transition">
-                Theo Tuần
-              </button>
-              <button type="button" data-compare-mode="month" class="btn-compare-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-800 transition">
-                Theo Tháng
-              </button>
-              <button type="button" data-compare-mode="year" class="btn-compare-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-800 transition">
-                Giữa các Năm
-              </button>
+        <!-- HÀNG 2: BIỂU ĐỒ XU HƯỚNG & NHÂN SỰ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+          <div class="card p-5 lg:col-span-7">
+            <h3 class="font-bold text-slate-700 text-sm mb-3">Xu hướng Sản lượng Ticket &amp; Ca trễ theo Ngày</h3>
+            <div class="h-64"><canvas id="chartDailyTrend"></canvas></div>
+          </div>
+          <div class="card p-5 lg:col-span-5">
+            <h3 class="font-bold text-slate-700 text-sm mb-3">Sản lượng xử lý theo Nhân sự</h3>
+            <div class="h-64"><canvas id="chartAssignee"></canvas></div>
+          </div>
+        </div>
+
+        <!-- HÀNG 3: BIỂU ĐỒ DOMAIN, NHÓM YÊU CẦU & ƯU TIÊN -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+          <div class="card p-5 lg:col-span-5">
+            <h3 class="font-bold text-slate-700 text-sm mb-3">Tỷ trọng theo Domain Support</h3>
+            <div class="h-60"><canvas id="chartDomain"></canvas></div>
+          </div>
+          <div class="card p-5 lg:col-span-4">
+            <h3 class="font-bold text-slate-700 text-sm mb-3">Nhóm loại yêu cầu</h3>
+            <div class="h-60"><canvas id="chartReqGroup"></canvas></div>
+          </div>
+          <div class="card p-5 lg:col-span-3">
+            <h3 class="font-bold text-slate-700 text-sm mb-3">Phân bổ Độ ưu tiên</h3>
+            <div class="h-60"><canvas id="chartPriority"></canvas></div>
+          </div>
+        </div>
+
+        <!-- HÀNG 4: BẢNG TICKET CẦN CHÚ Ý -->
+        <div class="card p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-700 text-sm">Danh sách Ticket Cần Ưu Tiên (Trễ SLA hoặc Đang mở)</h3>
+              <p class="text-xs text-slate-400">Tự động lọc các ticket có trạng thái Đang mở hoặc Kiểm tra SLA = Fail</p>
             </div>
-
-            <!-- 2 ô chọn Kỳ A và Kỳ B để so sánh trực tiếp -->
-            <div class="flex flex-wrap items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-              <span id="labelCompareA" class="text-xs font-semibold text-slate-600">Kỳ A:</span>
-              <select id="selectCompareA" autocomplete="off" class="bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:border-sky-500">
-                <option value="">-- Chọn --</option>
-              </select>
-
-              <span class="text-xs font-bold text-sky-600 px-0.5">VS</span>
-
-              <span id="labelCompareB" class="text-xs font-semibold text-slate-600">Kỳ B:</span>
-              <select id="selectCompareB" autocomplete="off" class="bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:border-sky-500">
-                <option value="">-- Chọn --</option>
-              </select>
-            </div>
+            <span id="alertTableBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">
+              0 ticket cần chú ý
+            </span>
           </div>
-        </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div class="lg:col-span-6 h-64">
-            <canvas id="chartComparison"></canvas>
-          </div>
-          <div class="lg:col-span-6 overflow-x-auto border border-slate-200 rounded-lg">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
-                <tr>
-                  <th class="py-2.5 px-3">Chỉ số hiệu suất</th>
-                  <th id="thCompareA" class="py-2.5 px-3 text-right">Kỳ A</th>
-                  <th id="thCompareB" class="py-2.5 px-3 text-right">Kỳ B</th>
-                  <th class="py-2.5 px-3 text-right">Chênh lệch (B - A)</th>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs uppercase border-b border-slate-200">
+                  <th class="py-2.5 px-3">Mã ticket</th>
+                  <th class="py-2.5 px-3">Ngày tạo</th>
+                  <th class="py-2.5 px-3">Domain</th>
+                  <th class="py-2.5 px-3">Người xử lý</th>
+                  <th class="py-2.5 px-3">Ưu tiên</th>
+                  <th class="py-2.5 px-3">Trạng thái</th>
+                  <th class="py-2.5 px-3">Thời gian XL</th>
+                  <th class="py-2.5 px-3 text-center">SLA</th>
                 </tr>
               </thead>
-              <tbody id="compareTableBody" class="divide-y divide-slate-100">
-                <tr><td colspan="4" class="py-8 text-center text-slate-400">Chưa có dữ liệu so sánh</td></tr>
+              <tbody id="alertTableBody" class="divide-y divide-slate-100 text-xs">
+                <tr><td colspan="8" class="py-6 text-center text-slate-400">Vui lòng chọn năm báo cáo và bấm Tìm kiếm...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- HÀNG 4: BẢNG TICKET CẦN CHÚ Ý -->
-      <div class="card p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-          <div>
-            <h3 class="font-bold text-slate-700 text-sm">Danh sách Ticket Cần Ưu Tiên (Trễ SLA hoặc Đang mở)</h3>
-            <p class="text-xs text-slate-400">Tự động lọc các ticket có trạng thái Đang mở hoặc Kiểm tra SLA = Fail</p>
+      <!-- ========================================================= -->
+      <!-- VIEW 2: SO SÁNH SẢN LƯỢNG                                 -->
+      <!-- ========================================================= -->
+      <div id="viewCompare" class="hidden animate-fade-in">
+        <div class="card p-5 mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="font-bold text-slate-800 text-base">Đối chiếu Sản lượng &amp; Hiệu suất SLA giữa các kỳ</h3>
+              <p id="compareSubtitle" class="text-xs text-slate-400 mt-0.5">Chọn chế độ và 2 kỳ muốn so sánh ở thanh bên trái</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span id="badgeCompareA" class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-semibold">Kỳ A: --</span>
+              <span class="font-bold text-slate-400">VS</span>
+              <span id="badgeCompareB" class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">Kỳ B: --</span>
+            </div>
           </div>
-          <span id="alertTableBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">
-            0 ticket cần chú ý
-          </span>
-        </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-slate-100 text-slate-600 text-xs uppercase border-b border-slate-200">
-                <th class="py-2.5 px-3">Mã ticket</th>
-                <th class="py-2.5 px-3">Ngày tạo</th>
-                <th class="py-2.5 px-3">Domain</th>
-                <th class="py-2.5 px-3">Người xử lý</th>
-                <th class="py-2.5 px-3">Ưu tiên</th>
-                <th class="py-2.5 px-3">Trạng thái</th>
-                <th class="py-2.5 px-3">Thời gian XL</th>
-                <th class="py-2.5 px-3 text-center">SLA</th>
-              </tr>
-            </thead>
-            <tbody id="alertTableBody" class="divide-y divide-slate-100 text-xs">
-              <tr><td colspan="8" class="py-6 text-center text-slate-400">Vui lòng chọn năm báo cáo và bấm Tìm kiếm...</td></tr>
-            </tbody>
-          </table>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 h-80">
+              <canvas id="chartComparison"></canvas>
+            </div>
+            <div class="lg:col-span-6 overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-3.5">Chỉ số hiệu suất</th>
+                    <th id="thCompareA" class="py-3 px-3.5 text-right">Kỳ A</th>
+                    <th id="thCompareB" class="py-3 px-3.5 text-right">Kỳ B</th>
+                    <th class="py-3 px-3.5 text-right">Chênh lệch (B - A)</th>
+                  </tr>
+                </thead>
+                <tbody id="compareTableBody" class="divide-y divide-slate-100">
+                  <tr><td colspan="4" class="py-10 text-center text-slate-400">Vui lòng chọn kỳ so sánh ở thanh bộ lọc bên trái</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </main>
@@ -430,9 +513,56 @@
     let charts = {};
     let isFirstLoad = true;
     let dbListenerRef = null;
+    let activeMenu = "overview"; // "overview" | "compare"
     let compareMode = "week"; // "week" | "month" | "year"
     let compareGroupMap = new Map();
     let appliedFilters = getDefaultFilters();
+
+    function switchMainMenu(menu) {
+      activeMenu = menu;
+
+      document.querySelectorAll(".nav-menu-btn").forEach(btn => {
+        const isTarget = btn.getAttribute("data-menu") === menu;
+        btn.classList.toggle("bg-sky-600", isTarget);
+        btn.classList.toggle("text-white", isTarget);
+        btn.classList.toggle("shadow-sm", isTarget);
+        btn.classList.toggle("text-slate-300", !isTarget);
+        btn.classList.toggle("hover:bg-slate-800", !isTarget);
+      });
+
+      const filterForm = document.getElementById("filterForm");
+      const compareFilterForm = document.getElementById("compareFilterForm");
+      const viewOverview = document.getElementById("viewOverview");
+      const viewCompare = document.getElementById("viewCompare");
+      const bannerTitle = document.getElementById("mainBannerTitle");
+      const bannerDesc = document.getElementById("mainBannerDesc");
+      const badgeWrap = document.getElementById("badgeOverviewWrap");
+      const exportBtn = document.getElementById("btnExportExcel");
+
+      if (menu === "compare") {
+        filterForm.classList.add("hidden");
+        compareFilterForm.classList.remove("hidden");
+        viewOverview.classList.add("hidden");
+        viewCompare.classList.remove("hidden");
+        badgeWrap.classList.add("hidden");
+        exportBtn.classList.add("hidden");
+        bannerTitle.textContent = "TEKO SUPPORT DASHBOARD — SO SÁNH SẢN LƯỢNG";
+        bannerDesc.textContent = "Đối chiếu sản lượng ticket, tỷ lệ hoàn thành và chất lượng SLA giữa các tuần, tháng hoặc năm.";
+        populateCompareScopeFilters();
+        populateComparisonOptions(false);
+        setTimeout(() => { if (charts["chartComparison"]) charts["chartComparison"].resize(); }, 50);
+      } else {
+        compareFilterForm.classList.add("hidden");
+        filterForm.classList.remove("hidden");
+        viewCompare.classList.add("hidden");
+        viewOverview.classList.remove("hidden");
+        badgeWrap.classList.remove("hidden");
+        exportBtn.classList.remove("hidden");
+        bannerTitle.textContent = "TEKO SUPPORT DASHBOARD — BÁO CÁO TỔNG HỢP";
+        bannerDesc.textContent = "Dashboard quản trị hiệu suất, chất lượng dịch vụ và hoạt động vận hành của Team Support.";
+        setTimeout(() => { Object.values(charts).forEach(c => c && c.resize()); }, 50);
+      }
+    }
 
     function showYearWarning(show) {
       const warnEl = document.getElementById("filterWarningMsg");
@@ -446,12 +576,23 @@
       }
     }
 
+    function showCompareWarning(show) {
+      const warnEl = document.getElementById("compareWarningMsg");
+      const yearEl = document.getElementById("compareYear");
+      if (show) {
+        warnEl.classList.remove("hidden");
+        yearEl.classList.add("border-amber-400", "ring-1", "ring-amber-400");
+      } else {
+        warnEl.classList.add("hidden");
+        yearEl.classList.remove("border-amber-400", "ring-1", "ring-amber-400");
+      }
+    }
+
     function resetAllFiltersToDefault(shouldRender = false) {
       appliedFilters = getDefaultFilters();
       showYearWarning(false);
       document.getElementById("filterKeyword").value = "";
-      const yearSelect = document.getElementById("filterYear");
-      yearSelect.value = "";
+      document.getElementById("filterYear").value = "";
       ["filterMonth", "filterWeek", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => {
         document.getElementById(id).value = "ALL";
       });
@@ -581,6 +722,7 @@
 
         isFirstLoad = true;
         resetAllFiltersToDefault(false);
+        switchMainMenu("overview");
 
         authLoadingScreen.classList.add("hidden");
         loginScreen.classList.add("hidden");
@@ -616,25 +758,43 @@
         connEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Real-Time`;
 
         const yearSelect = document.getElementById("filterYear");
+        const compareYearSelect = document.getElementById("compareYear");
         const currentSelectedYear = yearSelect.value;
+        const currentCompareYear = compareYearSelect.value;
         const years = Object.keys(allReportsByYear).sort();
 
-        yearSelect.innerHTML = `<option value="">Chọn năm</option>` +
+        const yearOptionsHtml = `<option value="">Chọn năm</option>` +
           years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
+
+        yearSelect.innerHTML = yearOptionsHtml;
+        compareYearSelect.innerHTML = yearOptionsHtml;
 
         if (isFirstLoad) {
           yearSelect.value = "";
+          compareYearSelect.value = "";
           document.getElementById("filterKeyword").value = "";
           appliedFilters = getDefaultFilters();
           populateFilterOptions(true);
+          populateCompareScopeFilters();
+          populateComparisonOptions(true);
           isFirstLoad = false;
-        } else if (currentSelectedYear && years.includes(currentSelectedYear)) {
-          yearSelect.value = currentSelectedYear;
-          populateFilterOptions(false);
         } else {
-          yearSelect.value = "";
-          appliedFilters.year = "";
-          populateFilterOptions(true);
+          if (currentSelectedYear && years.includes(currentSelectedYear)) {
+            yearSelect.value = currentSelectedYear;
+            populateFilterOptions(false);
+          } else {
+            yearSelect.value = "";
+            appliedFilters.year = "";
+            populateFilterOptions(true);
+          }
+
+          if (currentCompareYear && years.includes(currentCompareYear)) {
+            compareYearSelect.value = currentCompareYear;
+          } else {
+            compareYearSelect.value = "";
+          }
+          populateCompareScopeFilters();
+          populateComparisonOptions(false);
         }
 
         renderDashboard();
@@ -680,6 +840,22 @@
       fillSelect("filterChannel", [...new Set(records.map(r => r.channel).filter(Boolean))].sort(), "Tất cả kênh", x => x, forceDefault);
     }
 
+    function populateCompareScopeFilters() {
+      const cYear = document.getElementById("compareYear").value;
+      let records = [];
+      if (compareMode === "year") {
+        Object.values(allReportsByYear).forEach(yObj => {
+          if (yObj && Array.isArray(yObj.records)) records = records.concat(yObj.records);
+        });
+      } else if (cYear && allReportsByYear[cYear]) {
+        records = allReportsByYear[cYear].records || [];
+      }
+
+      fillSelect("compareDomain", [...new Set(records.map(r => r.domain).filter(Boolean))].sort(), "Tất cả Domain", x => x, false);
+      fillSelect("compareTeam", [...new Set(records.map(r => r.team).filter(Boolean))].sort(), "Tất cả Team", x => x, false);
+      fillSelect("compareAssignee", [...new Set(records.map(r => r.assignee).filter(Boolean))].sort(), "Tất cả nhân sự", x => x, false);
+    }
+
     function fillSelect(id, items, defaultLabel, labelFn = x => x, forceDefault = false) {
       const sel = document.getElementById(id);
       const prev = sel.value;
@@ -704,23 +880,20 @@
       };
     }
 
-    function filterByCommonAttributes(records, filters) {
-      const { keyword, domain, team, assignee, channel } = filters;
+    function filterCompareRecords(records) {
+      const domain = document.getElementById("compareDomain").value;
+      const team = document.getElementById("compareTeam").value;
+      const assignee = document.getElementById("compareAssignee").value;
       return records.filter(r => {
         if (domain !== "ALL" && r.domain !== domain) return false;
         if (team !== "ALL" && r.team !== team) return false;
         if (assignee !== "ALL" && r.assignee !== assignee) return false;
-        if (channel !== "ALL" && r.channel !== channel) return false;
-        if (keyword) {
-          const searchPool = `${r.id} ${r.domain} ${r.assignee} ${r.req_group} ${r.req_type} ${r.status}`.toLowerCase();
-          if (!searchPool.includes(keyword)) return false;
-        }
         return true;
       });
     }
 
     function renderDashboard() {
-      const { year, month, week } = appliedFilters;
+      const { keyword, year, month, week, domain, team, assignee, channel } = appliedFilters;
 
       if (!year) {
         currentFilteredRecords = [];
@@ -739,7 +912,6 @@
         updateDomainChart([]);
         updateReqGroupChart([]);
         updatePriorityChart([]);
-        populateComparisonOptions(true);
 
         document.getElementById("alertTableBadge").textContent = "0 ticket cần chú ý";
         document.getElementById("alertTableBody").innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Vui lòng chọn <strong>Năm báo cáo</strong> ở thanh bên trái và bấm <strong>Tìm kiếm</strong> để hiển thị dữ liệu.</td></tr>`;
@@ -750,10 +922,17 @@
       document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
 
       const rawRecords = yearObj.records || [];
-      const commonFiltered = filterByCommonAttributes(rawRecords, appliedFilters);
-      const filtered = commonFiltered.filter(r => {
+      const filtered = rawRecords.filter(r => {
         if (month !== "ALL" && r.month !== month) return false;
         if (week !== "ALL" && getIsoWeekInfo(r).key !== week) return false;
+        if (domain !== "ALL" && r.domain !== domain) return false;
+        if (team !== "ALL" && r.team !== team) return false;
+        if (assignee !== "ALL" && r.assignee !== assignee) return false;
+        if (channel !== "ALL" && r.channel !== channel) return false;
+        if (keyword) {
+          const searchPool = `${r.id} ${r.domain} ${r.assignee} ${r.req_group} ${r.req_type} ${r.status}`.toLowerCase();
+          if (!searchPool.includes(keyword)) return false;
+        }
         return true;
       });
 
@@ -784,7 +963,6 @@
       updateDomainChart(filtered);
       updateReqGroupChart(filtered);
       updatePriorityChart(filtered);
-      populateComparisonOptions(false);
       updateAlertTable(filtered);
     }
 
@@ -795,56 +973,60 @@
       const selB = document.getElementById("selectCompareB");
       const labelA = document.getElementById("labelCompareA");
       const labelB = document.getElementById("labelCompareB");
-      const { year } = appliedFilters;
+      const yearWrapper = document.getElementById("compareYearWrapper");
+      const cYear = document.getElementById("compareYear").value;
 
       const prevA = selA.value;
       const prevB = selB.value;
       compareGroupMap = new Map();
 
       if (compareMode === "year") {
-        labelA.textContent = "Năm A:";
-        labelB.textContent = "Năm B:";
-        subtitleEl.textContent = "Chọn 2 năm bất kỳ trên hệ thống để so sánh hiệu suất";
+        yearWrapper.classList.add("hidden");
+        showCompareWarning(false);
+        labelA.textContent = "Năm đối chiếu A";
+        labelB.textContent = "Năm đối chiếu B";
+        subtitleEl.textContent = "Đối chiếu tổng hợp hiệu suất giữa 2 năm bất kỳ trên hệ thống";
 
         const years = Object.keys(allReportsByYear).sort();
         years.forEach(y => {
-          const recs = filterByCommonAttributes((allReportsByYear[y] || {}).records || [], appliedFilters);
-          compareGroupMap.set(y, { key: y, shortLabel: `Năm ${y}`, optionLabel: `Năm ${y}`, records: recs });
+          const recs = filterCompareRecords((allReportsByYear[y] || {}).records || []);
+          compareGroupMap.set(y, { key: y, shortLabel: `Năm ${y}`, optionLabel: `Năm ${y} (Report_${y})`, records: recs });
         });
       } else if (compareMode === "month") {
-        labelA.textContent = "Tháng A:";
-        labelB.textContent = "Tháng B:";
-        if (!year) {
-          subtitleEl.textContent = "Vui lòng chọn năm báo cáo để chọn 2 tháng so sánh";
-          selA.innerHTML = `<option value="">-- Chọn tháng --</option>`;
-          selB.innerHTML = `<option value="">-- Chọn tháng --</option>`;
+        yearWrapper.classList.remove("hidden");
+        labelA.textContent = "Tháng đối chiếu A";
+        labelB.textContent = "Tháng đối chiếu B";
+        if (!cYear) {
+          subtitleEl.textContent = "Vui lòng chọn năm báo cáo ở thanh bên trái để chọn 2 tháng so sánh";
+          selA.innerHTML = `<option value="">-- Chọn tháng A --</option>`;
+          selB.innerHTML = `<option value="">-- Chọn tháng B --</option>`;
           renderComparisonResult();
           return;
         }
-        subtitleEl.textContent = `Chọn 2 tháng trong Năm ${year} để đối chiếu sản lượng & SLA`;
-        const yearRecords = filterByCommonAttributes((allReportsByYear[year] || {}).records || [], appliedFilters);
+        subtitleEl.textContent = `Đối chiếu sản lượng & SLA giữa 2 tháng trong Năm ${cYear}`;
+        const yearRecords = filterCompareRecords((allReportsByYear[cYear] || {}).records || []);
         const months = [...new Set(yearRecords.map(r => r.month).filter(Boolean))].sort();
         months.forEach(m => {
           compareGroupMap.set(m, {
             key: m,
             shortLabel: `Tháng ${m}`,
-            optionLabel: `Tháng ${m}/${year}`,
+            optionLabel: `Tháng ${m}/${cYear}`,
             records: yearRecords.filter(r => r.month === m)
           });
         });
       } else {
-        // compareMode === "week"
-        labelA.textContent = "Tuần A:";
-        labelB.textContent = "Tuần B:";
-        if (!year) {
-          subtitleEl.textContent = "Vui lòng chọn năm báo cáo để chọn 2 tuần so sánh";
-          selA.innerHTML = `<option value="">-- Chọn tuần --</option>`;
-          selB.innerHTML = `<option value="">-- Chọn tuần --</option>`;
+        yearWrapper.classList.remove("hidden");
+        labelA.textContent = "Tuần đối chiếu A";
+        labelB.textContent = "Tuần đối chiếu B";
+        if (!cYear) {
+          subtitleEl.textContent = "Vui lòng chọn năm báo cáo ở thanh bên trái để chọn 2 tuần so sánh";
+          selA.innerHTML = `<option value="">-- Chọn tuần A --</option>`;
+          selB.innerHTML = `<option value="">-- Chọn tuần B --</option>`;
           renderComparisonResult();
           return;
         }
-        subtitleEl.textContent = `Chọn 2 tuần trong Năm ${year} để đối chiếu sản lượng & SLA`;
-        const yearRecords = filterByCommonAttributes((allReportsByYear[year] || {}).records || [], appliedFilters);
+        subtitleEl.textContent = `Đối chiếu sản lượng & SLA giữa 2 tuần trong Năm ${cYear}`;
+        const yearRecords = filterCompareRecords((allReportsByYear[cYear] || {}).records || []);
         const weekKeys = new Set();
         yearRecords.forEach(r => {
           const info = getIsoWeekInfo(r);
@@ -863,12 +1045,13 @@
       }
 
       const keys = [...compareGroupMap.keys()];
-      const placeholder = compareMode === "year" ? "-- Chọn năm --" : (compareMode === "month" ? "-- Chọn tháng --" : "-- Chọn tuần --");
-      const optionsHtml = `<option value="">${placeholder}</option>` +
-        keys.map(k => `<option value="${k}">${compareGroupMap.get(k).optionLabel}</option>`).join("");
+      const placeholderA = compareMode === "year" ? "-- Chọn năm A --" : (compareMode === "month" ? "-- Chọn tháng A --" : "-- Chọn tuần A --");
+      const placeholderB = compareMode === "year" ? "-- Chọn năm B --" : (compareMode === "month" ? "-- Chọn tháng B --" : "-- Chọn tuần B --");
 
-      selA.innerHTML = optionsHtml;
-      selB.innerHTML = optionsHtml;
+      selA.innerHTML = `<option value="">${placeholderA}</option>` +
+        keys.map(k => `<option value="${k}">${compareGroupMap.get(k).optionLabel}</option>`).join("");
+      selB.innerHTML = `<option value="">${placeholderB}</option>` +
+        keys.map(k => `<option value="${k}">${compareGroupMap.get(k).optionLabel}</option>`).join("");
 
       if (!resetSelection && keys.includes(prevA) && keys.includes(prevB)) {
         selA.value = prevA;
@@ -894,16 +1077,20 @@
       const tbody = document.getElementById("compareTableBody");
       const thA = document.getElementById("thCompareA");
       const thB = document.getElementById("thCompareB");
+      const badgeA = document.getElementById("badgeCompareA");
+      const badgeB = document.getElementById("badgeCompareB");
 
       const groupA = selA ? compareGroupMap.get(selA) : null;
       const groupB = selB ? compareGroupMap.get(selB) : null;
 
       thA.textContent = groupA ? groupA.shortLabel : "Kỳ A";
       thB.textContent = groupB ? groupB.shortLabel : "Kỳ B";
+      badgeA.textContent = groupA ? `Kỳ A: ${groupA.shortLabel}` : "Kỳ A: --";
+      badgeB.textContent = groupB ? `Kỳ B: ${groupB.shortLabel}` : "Kỳ B: --";
 
       if (!groupA || !groupB) {
         renderChart("chartComparison", "bar", { labels: [], datasets: [] });
-        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">Vui lòng chọn đủ 2 kỳ (Kỳ A và Kỳ B) ở góc trên bên phải để xem so sánh</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-slate-400">Vui lòng chọn đủ 2 kỳ (Kỳ A và Kỳ B) ở thanh bộ lọc bên trái và bấm <strong>So sánh ngay</strong></td></tr>`;
         return;
       }
 
@@ -913,7 +1100,9 @@
         const open = total - closed;
         const late = records.filter(r => r.sla_status === "Fail").length;
         const slaRate = total > 0 ? Number((((total - late) / total) * 100).toFixed(1)) : 0.0;
-        return { total, closed, open, late, slaRate };
+        const validDur = records.map(r => Number(r.duration_hours) || 0).filter(h => h > 0);
+        const avgHours = validDur.length > 0 ? Number((validDur.reduce((a, b) => a + b, 0) / validDur.length).toFixed(1)) : 0.0;
+        return { total, closed, open, late, slaRate, avgHours };
       };
 
       const mA = calcMetrics(groupA.records);
@@ -943,18 +1132,18 @@
         ]
       });
 
-      const formatDiff = (valA, valB, isPercent = false, lowerIsBetter = false) => {
+      const formatDiff = (valA, valB, unit = "", lowerIsBetter = false) => {
         const diff = Number((valB - valA).toFixed(1));
-        if (diff === 0) return `<span class="text-slate-500 font-medium">0${isPercent ? "%" : ""} (0%)</span>`;
+        if (diff === 0) return `<span class="text-slate-500 font-medium">0${unit} (0%)</span>`;
         const sign = diff > 0 ? "+" : "";
-        const pct = (!isPercent && valA > 0) ? ` (${sign}${((diff / valA) * 100).toFixed(0)}%)` : "";
+        const pct = (!unit && valA > 0) ? ` (${sign}${((diff / valA) * 100).toFixed(0)}%)` : "";
         let colorClass = "text-sky-600";
         if (lowerIsBetter) {
           colorClass = diff < 0 ? "text-emerald-600" : "text-rose-600";
-        } else if (isPercent) {
+        } else if (unit === "%") {
           colorClass = diff > 0 ? "text-emerald-600" : "text-rose-600";
         }
-        return `<span class="${colorClass} font-semibold">${sign}${diff}${isPercent ? "%" : ""}${pct}</span>`;
+        return `<span class="${colorClass} font-semibold">${sign}${diff}${unit}${pct}</span>`;
       };
 
       const rows = [
@@ -962,42 +1151,48 @@
           name: "Tổng Ticket Nhận",
           a: mA.total.toLocaleString("vi-VN"),
           b: mB.total.toLocaleString("vi-VN"),
-          diff: formatDiff(mA.total, mB.total, false, false),
+          diff: formatDiff(mA.total, mB.total, "", false),
           bold: true
         },
         {
           name: "Đã Đóng",
           a: mA.closed.toLocaleString("vi-VN"),
           b: mB.closed.toLocaleString("vi-VN"),
-          diff: formatDiff(mA.closed, mB.closed, false, false)
+          diff: formatDiff(mA.closed, mB.closed, "", false)
         },
         {
           name: "Đang Mở / Tồn",
           a: mA.open.toLocaleString("vi-VN"),
           b: mB.open.toLocaleString("vi-VN"),
-          diff: formatDiff(mA.open, mB.open, false, true)
+          diff: formatDiff(mA.open, mB.open, "", true)
         },
         {
           name: "Trễ Hạn SLA (Fail)",
           a: mA.late.toLocaleString("vi-VN"),
           b: mB.late.toLocaleString("vi-VN"),
-          diff: formatDiff(mA.late, mB.late, false, true)
+          diff: formatDiff(mA.late, mB.late, "", true)
+        },
+        {
+          name: "TB Thời Gian Xử Lý",
+          a: `${mA.avgHours.toFixed(1)} giờ`,
+          b: `${mB.avgHours.toFixed(1)} giờ`,
+          diff: formatDiff(mA.avgHours, mB.avgHours, " giờ", true)
         },
         {
           name: "Tỷ Lệ Đạt SLA (Pass)",
           a: `${mA.slaRate.toFixed(1)}%`,
           b: `${mB.slaRate.toFixed(1)}%`,
-          diff: formatDiff(mA.slaRate, mB.slaRate, true, false),
+          diff: formatDiff(mA.slaRate, mB.slaRate, "%", false),
           bold: true
         }
       ];
 
       tbody.innerHTML = rows.map(row => `
-        <tr class="hover:bg-slate-50 ${row.bold ? "bg-slate-50/60" : ""}">
-          <td class="py-2.5 px-3 ${row.bold ? "font-bold text-slate-800" : "font-medium text-slate-700"}">${row.name}</td>
-          <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${row.a}</td>
-          <td class="py-2.5 px-3 text-right font-bold text-slate-900">${row.b}</td>
-          <td class="py-2.5 px-3 text-right">${row.diff}</td>
+        <tr class="hover:bg-slate-50 ${row.bold ? "bg-slate-50/70" : ""}">
+          <td class="py-3 px-3.5 ${row.bold ? "font-bold text-slate-800" : "font-medium text-slate-700"}">${row.name}</td>
+          <td class="py-3 px-3.5 text-right font-semibold text-slate-700">${row.a}</td>
+          <td class="py-3 px-3.5 text-right font-bold text-slate-900">${row.b}</td>
+          <td class="py-3 px-3.5 text-right">${row.diff}</td>
         </tr>
       `).join("");
     }
@@ -1118,6 +1313,13 @@
       });
     }
 
+    // SỰ KIỆN CHUYỂN ĐỔI 2 MENU CHÍNH TRÊN SIDEBAR
+    document.querySelectorAll(".nav-menu-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        switchMainMenu(btn.getAttribute("data-menu"));
+      });
+    });
+
     const sidebarEl = document.getElementById("sidebarFilter");
     const textToggleSidebar = document.getElementById("textToggleSidebar");
     let isSidebarCollapsed = false;
@@ -1125,7 +1327,7 @@
     document.getElementById("btnToggleSidebar").addEventListener("click", () => {
       isSidebarCollapsed = !isSidebarCollapsed;
       sidebarEl.classList.toggle("collapsed", isSidebarCollapsed);
-      textToggleSidebar.textContent = isSidebarCollapsed ? "Hiện bộ lọc" : "Ẩn bộ lọc";
+      textToggleSidebar.textContent = isSidebarCollapsed ? "Hiện menu" : "Ẩn menu";
       setTimeout(() => { Object.values(charts).forEach(c => c && c.resize()); }, 260);
     });
 
@@ -1168,23 +1370,7 @@
       XLSX.writeFile(workbook, `BaoCao_SLA_${appliedFilters.year}_${stamp}.xlsx`);
     });
 
-    // Chuyển tab So sánh (Tuần / Tháng / Năm) & cập nhật khi đổi Kỳ A / Kỳ B
-    document.querySelectorAll(".btn-compare-tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        compareMode = btn.getAttribute("data-compare-mode");
-        document.querySelectorAll(".btn-compare-tab").forEach(b => {
-          b.classList.remove("bg-sky-600", "text-white", "shadow-sm");
-          b.classList.add("text-slate-600");
-        });
-        btn.classList.add("bg-sky-600", "text-white", "shadow-sm");
-        btn.classList.remove("text-slate-600");
-        populateComparisonOptions(true);
-      });
-    });
-
-    document.getElementById("selectCompareA").addEventListener("change", () => renderComparisonResult());
-    document.getElementById("selectCompareB").addEventListener("change", () => renderComparisonResult());
-
+    // SỰ KIỆN CHO BỘ LỌC BÁO CÁO TỔNG HỢP
     document.getElementById("filterYear").addEventListener("change", () => {
       if (document.getElementById("filterYear").value) {
         showYearWarning(false);
@@ -1209,6 +1395,60 @@
 
     document.getElementById("btnResetFilter").addEventListener("click", () => {
       resetAllFiltersToDefault(true);
+    });
+
+    // SỰ KIỆN CHO BỘ LỌC SO SÁNH SẢN LƯỢNG
+    document.querySelectorAll(".btn-compare-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        compareMode = btn.getAttribute("data-compare-mode");
+        document.querySelectorAll(".btn-compare-tab").forEach(b => {
+          b.classList.remove("bg-sky-600", "text-white");
+          b.classList.add("text-slate-300");
+        });
+        btn.classList.add("bg-sky-600", "text-white");
+        btn.classList.remove("text-slate-300");
+        populateCompareScopeFilters();
+        populateComparisonOptions(true);
+      });
+    });
+
+    document.getElementById("compareYear").addEventListener("change", () => {
+      if (document.getElementById("compareYear").value) {
+        showCompareWarning(false);
+      }
+      populateCompareScopeFilters();
+      populateComparisonOptions(true);
+    });
+
+    ["compareDomain", "compareTeam", "compareAssignee"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        populateComparisonOptions(false);
+      });
+    });
+
+    document.getElementById("selectCompareA").addEventListener("change", () => renderComparisonResult());
+    document.getElementById("selectCompareB").addEventListener("change", () => renderComparisonResult());
+
+    document.getElementById("compareFilterForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (compareMode !== "year" && !document.getElementById("compareYear").value) {
+        showCompareWarning(true);
+        alert("Vui lòng chọn năm báo cáo");
+        document.getElementById("compareYear").focus();
+        return;
+      }
+      showCompareWarning(false);
+      populateComparisonOptions(false);
+    });
+
+    document.getElementById("btnResetCompare").addEventListener("click", () => {
+      showCompareWarning(false);
+      document.getElementById("compareYear").value = "";
+      ["compareDomain", "compareTeam", "compareAssignee"].forEach(id => {
+        document.getElementById(id).value = "ALL";
+      });
+      populateCompareScopeFilters();
+      populateComparisonOptions(true);
     });
   </script>
 </body>
