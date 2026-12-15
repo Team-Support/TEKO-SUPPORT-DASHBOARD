@@ -330,7 +330,7 @@
 
     let appliedFilters = { keyword: "", year: "2026", month: "ALL", week: "ALL", domain: "ALL", team: "ALL", assignee: "ALL", channel: "ALL" };
 
-    // Hàm phân tích ngày (hỗ trợ cả dd-mm-yyyy, dd/mm/yyyy và yyyy-mm-dd)
+    // Phân tích ngày (hỗ trợ dd-mm-yyyy, dd/mm/yyyy và yyyy-mm-dd)
     function parseRecordDate(record) {
       const raw = String(record.date || record.created_at || "").trim().split(" ")[0];
       if (!raw) return null;
@@ -363,7 +363,6 @@
       const weekNo = Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
       const weekKey = String(weekNo).padStart(2, "0");
 
-      // Tính ngày Thứ Hai và Chủ Nhật của tuần đó để hiển thị dễ nhận biết
       const monday = new Date(dt);
       const diffToMon = (dt.getDay() === 0 ? -6 : 1 - dt.getDay());
       monday.setDate(dt.getDate() + diffToMon);
@@ -678,35 +677,31 @@
         alert("Không có dữ liệu nào để xuất Excel!");
         return;
       }
+
       const exportRows = currentFilteredRecords.map((r, index) => {
-        // Ưu tiên lấy đúng giá trị "Số ngày xử lý" từ Sheet nếu Apps Script có đẩy lên,
-        // nếu chưa có thì tự tính từ số giờ xử lý (làm tròn lên theo ngày, tối thiểu 1 ngày)
+        // 1. Lấy Số ngày xử lý (ưu tiên giá trị gốc từ Sheet nếu có)
         const processingDays = r.processing_days !== undefined && r.processing_days !== ""
-          ? r.processing_days
+          ? Number(r.processing_days)
           : Math.max(1, Math.ceil((Number(r.duration_hours) || 0) / 24));
 
+        // 2. Xác định định mức SLA theo Team xử lý (Code = 4 ngày, Support = 1 ngày)
+        const teamName = String(r.team || "").toLowerCase();
+        const slaLimitDays = teamName.includes("code") ? 4 : 1;
+
+        // 3. Tính Số ngày trễ hẹn (chỉ tính số ngày vượt quá định mức SLA, tối thiểu là 0)
+        const overdueDays = Math.max(0, processingDays - slaLimitDays);
+
         return {
-          "STT": index + 1,
-          "Mã Ticket (ID)": r.id,
-          "Thời điểm tạo": r.created_at,
-          "Ngày tạo": r.date,
-          "Tháng": r.month,
-          "Tuần": getIsoWeekInfo(r).key,
-          "Domain": r.domain,
-          "Kênh": r.channel,
-          "Trạng thái": r.status,
-          "Team": r.team,
-          "Người xử lý": r.assignee,
-          "Độ ưu tiên": r.priority,
-          "Nhóm loại yêu cầu": r.req_group,
-          "Loại yêu cầu": r.req_type,
-          "Ngày triển khai": r.deployed_at,
-          "Tổng thời gian xử lý": r.duration_str,
-          "Số ngày xử lý": processingDays,
-          "Hạn xử lý (SLA)": r.due_at,
-          "Đánh giá SLA": r.sla_status
+          "STT": index + 1, "Mã Ticket (ID)": r.id, "Thời điểm tạo": r.created_at, "Ngày tạo": r.date,
+          "Tháng": r.month, "Tuần": getIsoWeekInfo(r).key, "Domain": r.domain, "Kênh": r.channel, "Trạng thái": r.status,
+          "Team": r.team, "Người xử lý": r.assignee, "Độ ưu tiên": r.priority,
+          "Nhóm loại yêu cầu": r.req_group, "Loại yêu cầu": r.req_type,
+          "Ngày triển khai": r.deployed_at, "Tổng thời gian xử lý": r.duration_str,
+          "Số ngày xử lý": processingDays, "Hạn xử lý (SLA)": r.due_at,
+          "Đánh giá SLA": r.sla_status, "Số ngày trễ hẹn": overdueDays
         };
       });
+
       const worksheet = XLSX.utils.json_to_sheet(exportRows);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, `Report_${appliedFilters.year}`);
