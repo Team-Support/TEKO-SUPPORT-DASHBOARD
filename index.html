@@ -232,7 +232,7 @@
       <!-- HÀNG 2: BIỂU ĐỒ XU HƯỚNG & NHÂN SỰ -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
         <div class="card p-5 lg:col-span-7">
-          <h3 class="font-bold text-slate-700 text-sm mb-3">Xu hướng Sản lượng Ticket & Ca trễ theo Ngày</h3>
+          <h3 class="font-bold text-slate-700 text-sm mb-3">Xu hướng Sản lượng Ticket &amp; Ca trễ theo Ngày</h3>
           <div class="h-64"><canvas id="chartDailyTrend"></canvas></div>
         </div>
         <div class="card p-5 lg:col-span-5">
@@ -321,6 +321,11 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
+
+    // Ép Chart.js luôn dùng màu chữ đen đậm và độ phân giải sắc nét nhất
+    Chart.defaults.color = "#0f172a";
+    Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
+    Chart.defaults.font.weight = "600";
 
     // Tạo mới GoogleAuthProvider mỗi lần đăng nhập để luôn bật hộp thoại chọn danh sách tài khoản
     function createFreshGoogleProvider() {
@@ -715,7 +720,7 @@
       return arr.reduce((acc, item) => { const k = item[key] || "Khác"; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
     }
 
-   function renderChart(canvasId, type, data, extraOptions = {}) {
+    function renderChart(canvasId, type, data, extraOptions = {}) {
       if (charts[canvasId]) charts[canvasId].destroy();
       const ctx = document.getElementById(canvasId).getContext("2d");
       charts[canvasId] = new Chart(ctx, {
@@ -724,19 +729,21 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
           plugins: {
             legend: {
               position: "bottom",
               labels: {
-                boxWidth: 13,
-                color: "#1e293b",
-                font: { size: 12, weight: "600", family: "'Inter', sans-serif" }
+                boxWidth: 14,
+                padding: 16,
+                color: "#0f172a",
+                font: { size: 13, weight: "700", family: "'Inter', system-ui, sans-serif" }
               }
             }
           },
           scales: (type === "line" || type === "bar") ? {
-            x: { ticks: { color: "#334155", font: { size: 11, weight: "500" } } },
-            y: { ticks: { color: "#334155", font: { size: 11, weight: "500" } } }
+            x: { ticks: { color: "#0f172a", font: { size: 12, weight: "600" } } },
+            y: { ticks: { color: "#0f172a", font: { size: 12, weight: "600" } } }
           } : undefined,
           ...extraOptions
         }
