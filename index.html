@@ -215,7 +215,7 @@
         <div class="card p-4 border-l-4 border-l-emerald-500">
           <div class="text-xs font-medium text-slate-500 uppercase">Đã Đóng</div>
           <div id="kpiClosed" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
-          <div id="kpiClosedRate" class="text-xs text-emerald-600 font-medium mt-1">0% hoàn thành</div>
+          <div id="kpiClosedRate" class="text-xs text-emerald-600 font-medium mt-1">0.0% hoàn thành</div>
         </div>
         <div class="card p-4 border-l-4 border-l-amber-500">
           <div class="text-xs font-medium text-slate-500 uppercase">Đang Mở / Tồn</div>
@@ -224,7 +224,7 @@
         </div>
         <div class="card p-4 border-l-4 border-l-indigo-500">
           <div class="text-xs font-medium text-slate-500 uppercase">Tỷ Lệ Đạt SLA (Pass)</div>
-          <div id="kpiSlaRate" class="text-2xl font-bold text-indigo-600 mt-1">100%</div>
+          <div id="kpiSlaRate" class="text-2xl font-bold text-indigo-600 mt-1">0.0%</div>
           <div id="kpiAvgTime" class="text-xs text-slate-500 mt-1">TB xử lý: 0.0 giờ</div>
         </div>
         <div class="card p-4 border-l-4 border-l-rose-500">
@@ -685,7 +685,7 @@
     function renderDashboard() {
       const { year, month, week } = appliedFilters;
 
-      // Nếu chưa chọn năm -> hiển thị trạng thái chờ chọn năm
+      // Nếu chưa chọn năm -> hiển thị trạng thái 0.0% và chờ chọn năm
       if (!year) {
         currentFilteredRecords = [];
         document.getElementById("lastUpdated").textContent = "--:--:--";
@@ -694,7 +694,7 @@
         document.getElementById("kpiClosed").textContent = "0";
         document.getElementById("kpiClosedRate").textContent = "0.0% hoàn thành";
         document.getElementById("kpiOpen").textContent = "0";
-        document.getElementById("kpiSlaRate").textContent = "100.0%";
+        document.getElementById("kpiSlaRate").textContent = "0.0%";
         document.getElementById("kpiAvgTime").textContent = "TB xử lý: 0.0 giờ";
         document.getElementById("kpiLate").textContent = "0";
 
@@ -728,7 +728,7 @@
       const open = total - closed;
       const late = filtered.filter(r => r.sla_status === "Fail").length;
       const pass = total - late;
-      const slaRate = total > 0 ? ((pass / total) * 100).toFixed(1) : "100.0";
+      const slaRate = total > 0 ? ((pass / total) * 100).toFixed(1) : "0.0";
       const closedRate = total > 0 ? ((closed / total) * 100).toFixed(1) : "0.0";
 
       const validDurations = filtered.map(r => Number(r.duration_hours) || 0).filter(h => h > 0);
@@ -817,7 +817,7 @@
         const total = g.records.length;
         const closed = g.records.filter(r => String(r.status || "").toLowerCase().includes("đã đóng")).length;
         const late = g.records.filter(r => r.sla_status === "Fail").length;
-        const passRate = total > 0 ? (((total - late) / total) * 100).toFixed(1) : "100.0";
+        const passRate = total > 0 ? (((total - late) / total) * 100).toFixed(1) : "0.0";
         const prevTotal = idx > 0 ? groups[idx - 1].records.length : null;
         return { label: g.label, total, closed, late, passRate, prevTotal };
       });
