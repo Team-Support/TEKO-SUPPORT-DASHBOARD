@@ -110,10 +110,7 @@
               class="nav-menu-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold bg-sky-600 text-white shadow-sm transition text-left"
             >
               <span class="text-base">🏠</span>
-              <div>
-                <div>Trang chủ</div>
-                <div class="nav-subtext text-[10px] font-normal text-sky-100 mt-0.5">Màn hình chào mừng</div>
-              </div>
+              <span>Trang chủ</span>
             </button>
             <button
               type="button"
@@ -122,10 +119,7 @@
               class="nav-menu-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition text-left"
             >
               <span class="text-base">📊</span>
-              <div>
-                <div>Báo cáo tổng hợp</div>
-                <div class="nav-subtext text-[10px] font-normal text-slate-400 mt-0.5">KPI, xu hướng &amp; chi tiết ticket</div>
-              </div>
+              <span>Báo cáo tổng hợp</span>
             </button>
             <button
               type="button"
@@ -134,10 +128,7 @@
               class="nav-menu-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition text-left"
             >
               <span class="text-base">⚖️</span>
-              <div>
-                <div>So sánh sản lượng</div>
-                <div class="nav-subtext text-[10px] font-normal text-slate-400 mt-0.5">Đối chiếu tuần, tháng &amp; năm</div>
-              </div>
+              <span>So sánh sản lượng</span>
             </button>
             <!-- MENU QUẢN LÝ TÀI KHOẢN (CHỈ HIỆN VỚI ADMIN) -->
             <button
@@ -147,10 +138,7 @@
               class="hidden nav-menu-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition text-left"
             >
               <span class="text-base">🔐</span>
-              <div>
-                <div>Quản lý tài khoản</div>
-                <div class="nav-subtext text-[10px] font-normal text-slate-400 mt-0.5">Phân quyền Admin &amp; Viewer</div>
-              </div>
+              <span>Quản lý tài khoản</span>
             </button>
           </nav>
         </div>
@@ -166,11 +154,11 @@
       <!-- THANH ĐIỀU KHIỂN TRÊN CÙNG -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4 flex-shrink-0">
         <div class="flex items-center gap-2.5">
-         <button id="btnToggleSidebar" type="button" title="Ẩn / Hiện menu" aria-label="Ẩn / Hiện menu" class="inline-flex items-center justify-center w-9 h-9 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg shadow-sm transition">
-  <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-  </svg>
-</button>
+          <button id="btnToggleSidebar" type="button" title="Ẩn / Hiện menu" aria-label="Ẩn / Hiện menu" class="inline-flex items-center justify-center w-9 h-9 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg shadow-sm transition">
+            <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
 
           <!-- NÚT EXPORT EXCEL (CHỈ HIỆN VỚI ADMIN Ở MÀN BÁO CÁO TỔNG HỢP) -->
           <button id="btnExportExcel" type="button" class="hidden inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
@@ -223,10 +211,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
             <div class="flex items-center gap-2">
               <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold border border-sky-100">🔍</span>
-              <div>
-                <h3 class="text-sm font-bold text-slate-800">Bộ lọc dữ liệu báo cáo</h3>
-                <p class="text-[11px] text-slate-400">Chọn năm báo cáo và các điều kiện lọc để cập nhật số liệu tổng hợp</p>
-              </div>
+              <h3 class="text-sm font-bold text-slate-800">Bộ lọc dữ liệu báo cáo</h3>
             </div>
             <p id="filterWarningMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5 font-semibold">
               ⚠️ Vui lòng chọn năm báo cáo
@@ -379,10 +364,7 @@
         <!-- HÀNG 4: BẢNG TICKET CẦN CHÚ Ý -->
         <div class="card p-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <div>
-              <h3 class="font-bold text-slate-700 text-sm">Danh sách Ticket Cần Ưu Tiên (Trễ SLA hoặc Đang mở)</h3>
-              <p class="text-xs text-slate-400">Tự động lọc các ticket có trạng thái Đang mở hoặc Kiểm tra SLA = Fail</p>
-            </div>
+            <h3 class="font-bold text-slate-700 text-sm">Danh sách Ticket Cần Ưu Tiên (Trễ SLA hoặc Đang mở)</h3>
             <span id="alertTableBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">
               0 ticket cần chú ý
             </span>
@@ -402,9 +384,7 @@
                   <th class="py-2.5 px-3 text-center">SLA</th>
                 </tr>
               </thead>
-              <tbody id="alertTableBody" class="divide-y divide-slate-100 text-xs">
-                <tr><td colspan="8" class="py-6 text-center text-slate-400">Vui lòng chọn năm báo cáo và bấm Tìm kiếm...</td></tr>
-              </tbody>
+              <tbody id="alertTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
             </table>
           </div>
         </div>
@@ -419,10 +399,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
             <div class="flex items-center gap-2">
               <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold border border-sky-100">⚖️</span>
-              <div>
-                <h3 class="text-sm font-bold text-slate-800">Bộ lọc so sánh sản lượng</h3>
-                <p id="compareSubtitle" class="text-[11px] text-slate-400">Chọn chế độ đối chiếu (Tuần / Tháng / Năm) và 2 kỳ muốn so sánh</p>
-              </div>
+              <h3 class="text-sm font-bold text-slate-800">Bộ lọc so sánh sản lượng</h3>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
@@ -502,10 +479,7 @@
         <!-- KẾT QUẢ BIỂU ĐỒ & BẢNG SO SÁNH -->
         <div class="card p-5 mb-6">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
-            <div>
-              <h3 class="font-bold text-slate-800 text-base">Kết quả đối chiếu Sản lượng &amp; Hiệu suất SLA</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Biểu đồ trực quan và bảng chênh lệch chi tiết giữa 2 kỳ đã chọn</p>
-            </div>
+            <h3 class="font-bold text-slate-800 text-base">Kết quả đối chiếu Sản lượng &amp; Hiệu suất SLA</h3>
             <div class="flex items-center gap-2 text-xs">
               <span id="badgeCompareA" class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-semibold">Kỳ A: --</span>
               <span class="font-bold text-slate-400">VS</span>
@@ -739,11 +713,6 @@
         btn.classList.toggle("shadow-sm", isTarget);
         btn.classList.toggle("text-slate-300", !isTarget);
         btn.classList.toggle("hover:bg-slate-800", !isTarget);
-        const subEl = btn.querySelector(".nav-subtext");
-        if (subEl) {
-          subEl.classList.toggle("text-sky-100", isTarget);
-          subEl.classList.toggle("text-slate-400", !isTarget);
-        }
       });
 
       const viewHome = document.getElementById("viewHome");
@@ -1190,7 +1159,7 @@
         updatePriorityChart([]);
 
         document.getElementById("alertTableBadge").textContent = "0 ticket cần chú ý";
-        document.getElementById("alertTableBody").innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Vui lòng chọn <strong>Năm báo cáo</strong> ở khung bộ lọc phía trên và bấm <strong>Tìm kiếm</strong> để hiển thị dữ liệu.</td></tr>`;
+        document.getElementById("alertTableBody").innerHTML = "";
         return;
       }
 
@@ -1250,7 +1219,6 @@
 
     // NẠP DANH SÁCH KỲ (TUẦN / THÁNG / NĂM) VÀO 2 Ô CHỌN KỲ A & KỲ B
     function populateComparisonOptions(resetSelection = false) {
-      const subtitleEl = document.getElementById("compareSubtitle");
       const selA = document.getElementById("selectCompareA");
       const selB = document.getElementById("selectCompareB");
       const labelA = document.getElementById("labelCompareA");
@@ -1267,7 +1235,6 @@
         showCompareWarning(false);
         labelA.textContent = "Năm đối chiếu A";
         labelB.textContent = "Năm đối chiếu B";
-        subtitleEl.textContent = "Đối chiếu tổng hợp hiệu suất giữa 2 năm bất kỳ trên hệ thống";
 
         const years = Object.keys(allReportsByYear).sort();
         years.forEach(y => {
@@ -1279,13 +1246,11 @@
         labelA.textContent = "Tháng đối chiếu A";
         labelB.textContent = "Tháng đối chiếu B";
         if (!cYear) {
-          subtitleEl.textContent = "Vui lòng chọn năm báo cáo ở khung bộ lọc bên dưới để chọn 2 tháng so sánh";
           selA.innerHTML = `<option value="">-- Chọn tháng A --</option>`;
           selB.innerHTML = `<option value="">-- Chọn tháng B --</option>`;
           renderComparisonResult();
           return;
         }
-        subtitleEl.textContent = `Đối chiếu sản lượng & SLA giữa 2 tháng trong Năm ${cYear}`;
         const yearRecords = filterCompareRecords((allReportsByYear[cYear] || {}).records || []);
         const months = [...new Set(yearRecords.map(r => r.month).filter(Boolean))].sort();
         months.forEach(m => {
@@ -1301,13 +1266,11 @@
         labelA.textContent = "Tuần đối chiếu A";
         labelB.textContent = "Tuần đối chiếu B";
         if (!cYear) {
-          subtitleEl.textContent = "Vui lòng chọn năm báo cáo ở khung bộ lọc bên dưới để chọn 2 tuần so sánh";
           selA.innerHTML = `<option value="">-- Chọn tuần A --</option>`;
           selB.innerHTML = `<option value="">-- Chọn tuần B --</option>`;
           renderComparisonResult();
           return;
         }
-        subtitleEl.textContent = `Đối chiếu sản lượng & SLA giữa 2 tuần trong Năm ${cYear}`;
         const yearRecords = filterCompareRecords((allReportsByYear[cYear] || {}).records || []);
         const weekKeys = new Set();
         yearRecords.forEach(r => {
@@ -1686,13 +1649,11 @@
     });
 
     const sidebarEl = document.getElementById("sidebarFilter");
-    const textToggleSidebar = document.getElementById("textToggleSidebar");
     let isSidebarCollapsed = false;
 
     document.getElementById("btnToggleSidebar").addEventListener("click", () => {
       isSidebarCollapsed = !isSidebarCollapsed;
       sidebarEl.classList.toggle("collapsed", isSidebarCollapsed);
-      textToggleSidebar.textContent = isSidebarCollapsed ? "Hiện menu" : "Ẩn menu";
       setTimeout(() => { Object.values(charts).forEach(c => c && c.resize()); }, 260);
     });
 
