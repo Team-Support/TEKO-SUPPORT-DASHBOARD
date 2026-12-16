@@ -112,6 +112,7 @@
               <span class="text-base">🏠</span>
               <div>
                 <div>Trang chủ</div>
+                <div class="nav-subtext text-[10px] font-normal text-sky-100 mt-0.5">Màn hình chào mừng</div>
               </div>
             </button>
             <button
@@ -123,6 +124,7 @@
               <span class="text-base">📊</span>
               <div>
                 <div>Báo cáo tổng hợp</div>
+                <div class="nav-subtext text-[10px] font-normal text-slate-400 mt-0.5">KPI, xu hướng &amp; chi tiết ticket</div>
               </div>
             </button>
             <button
@@ -134,6 +136,7 @@
               <span class="text-base">⚖️</span>
               <div>
                 <div>So sánh sản lượng</div>
+                <div class="nav-subtext text-[10px] font-normal text-slate-400 mt-0.5">Đối chiếu tuần, tháng &amp; năm</div>
               </div>
             </button>
             <!-- MENU QUẢN LÝ TÀI KHOẢN (CHỈ HIỆN VỚI ADMIN) -->
@@ -146,6 +149,7 @@
               <span class="text-base">🔐</span>
               <div>
                 <div>Quản lý tài khoản</div>
+                <div class="nav-subtext text-[10px] font-normal text-slate-400 mt-0.5">Phân quyền Admin &amp; Viewer</div>
               </div>
             </button>
           </nav>
@@ -544,6 +548,7 @@
               <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold border border-sky-100">🔐</span>
               <div>
                 <h3 class="text-sm font-bold text-slate-800">Thêm / Cập nhật phân quyền tài khoản</h3>
+                <p class="text-[11px] text-slate-400">Cấp quyền Admin (xem toàn bộ, Export Excel, Live Real-Time, Quản lý tài khoản) hoặc Viewer (chỉ xem báo cáo)</p>
               </div>
             </div>
             <p id="accountFormMsg" class="hidden text-xs rounded-lg px-3 py-1.5 font-semibold"></p>
@@ -552,7 +557,7 @@
           <form id="accountForm" autocomplete="off" class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
             <div class="sm:col-span-5">
               <label class="block text-xs font-semibold text-slate-600 mb-1">Email tài khoản Google <span class="text-rose-500">*</span></label>
-              <input id="inputAccountEmail" type="email" required placeholder="VD: nhanvien@teko.vn" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-500" />
+              <input id="inputAccountEmail" type="email" required placeholder="VD: nhanvien@teko.vn hoặc ten@gmail.com" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-500" />
             </div>
 
             <div class="sm:col-span-3">
@@ -581,6 +586,8 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
               <h3 class="font-bold text-slate-700 text-sm">Danh sách tài khoản được phân quyền</h3>
+              <p class="text-xs text-slate-400">Các tài khoản thuộc @teko.vn / @phongvu.vn mặc định nhận quyền Viewer; email ngoài domain (như Gmail) cần được thêm tại đây để đăng nhập</p>
+            </div>
             <span id="accountCountBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700">
               1 tài khoản
             </span>
@@ -612,7 +619,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, onValue, set, remove, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, get, set, remove, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDWy82f4KYhT4VUuKGuNPZFJ-Kil_yDM40",
@@ -930,7 +937,17 @@
         const matchDomain = ALLOWED_DOMAINS.some(d => emailLower.endsWith(d.toLowerCase()));
         const isRootAdmin = emailLower === ROOT_ADMIN_EMAIL.toLowerCase();
 
-        if (!matchDomain && !isRootAdmin) {
+        // Đọc danh sách phân quyền từ Firebase trước khi kiểm tra để hỗ trợ cả email ngoài domain (VD: Gmail)
+        try {
+          const permSnap = await get(ref(db, "permissions"));
+          permissionsMap = permSnap.val() || {};
+        } catch (e) {
+          console.warn("Không đọc được permissions:", e);
+        }
+
+        const isExplicitlyGranted = Boolean(permissionsMap[encodeEmailKey(emailLower)]);
+
+        if (!matchDomain && !isRootAdmin && !isExplicitlyGranted) {
           await clearSessionAndSignOut(`Tài khoản ${user.email} chưa được cấp quyền truy cập báo cáo này.`);
           return;
         }
@@ -977,8 +994,20 @@
       // 1. Lắng nghe phân quyền tài khoản
       if (!permListenerRef) {
         permListenerRef = ref(db, "permissions");
-        onValue(permListenerRef, (snapshot) => {
+        onValue(permListenerRef, async (snapshot) => {
           permissionsMap = snapshot.val() || {};
+
+          // Nếu tài khoản ngoài domain bị Admin thu hồi quyền ngay trong phiên làm việc -> tự động đăng xuất
+          if (currentUserEmail) {
+            const matchDomain = ALLOWED_DOMAINS.some(d => currentUserEmail.endsWith(d.toLowerCase()));
+            const isRootAdmin = currentUserEmail === ROOT_ADMIN_EMAIL.toLowerCase();
+            const isExplicitlyGranted = Boolean(permissionsMap[encodeEmailKey(currentUserEmail)]);
+            if (!matchDomain && !isRootAdmin && !isExplicitlyGranted) {
+              await clearSessionAndSignOut("Quyền truy cập của tài khoản này đã được thu hồi.");
+              return;
+            }
+          }
+
           currentUserRole = resolveUserRole(currentUserEmail);
           applyRolePermissionsUI();
           if (activeMenu === "accounts" && currentUserRole === "Admin") {
