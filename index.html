@@ -40,7 +40,7 @@
       <div class="w-8 h-8 border-4 border-sky-400 border-t-transparent rounded-full animate-spin"></div>
     </div>
     <div class="text-sm font-bold tracking-wide text-slate-100">TEKO SUPPORT DASHBOARD</div>
-    <p class="mt-1.5 text-xs text-slate-400 tracking-wider">Đang kiểm tra phiên đăng nhập &amp; tải dữ liệu...</p>
+    <p class="mt-1.5 text-xs text-slate-400 tracking-wider">Đang kiểm tra phiên đăng nhập &amp; phân quyền...</p>
   </div>
 
   <!-- MÀN HÌNH ĐĂNG NHẬP GOOGLE -->
@@ -74,7 +74,7 @@
 
   <!-- GIAO DIỆN DASHBOARD CHÍNH -->
   <div id="dashboardApp" class="hidden min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row animate-fade-in">
-    <!-- SIDEBAR ĐIỀU HƯỚNG (3 MENU CHÍNH) -->
+    <!-- SIDEBAR ĐIỀU HƯỚNG -->
     <aside id="sidebarFilter" class="w-full lg:w-64 lg:h-full lg:overflow-y-auto bg-slate-900 text-white flex-shrink-0 p-5 flex flex-col justify-between">
       <div>
         <div class="flex items-center gap-3 pb-4 border-b border-slate-700">
@@ -85,8 +85,8 @@
           </div>
         </div>
 
-        <!-- Trạng thái kết nối -->
-        <div class="mt-4 bg-slate-800/80 rounded-lg p-3 text-xs border border-slate-700">
+        <!-- Trạng thái kết nối (CHỈ HIỆN VỚI ADMIN) -->
+        <div id="adminConnectionCard" class="hidden mt-4 bg-slate-800/80 rounded-lg p-3 text-xs border border-slate-700">
           <div class="flex items-center justify-between">
             <span class="text-slate-400">Trạng thái:</span>
             <span id="connStatus" class="flex items-center gap-1.5 font-medium text-emerald-400">
@@ -99,7 +99,7 @@
           </div>
         </div>
 
-        <!-- 3 MENU CHÍNH -->
+        <!-- MENU CHỨC NĂNG -->
         <div class="mt-6">
           <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Menu chức năng</div>
           <nav class="space-y-2">
@@ -139,6 +139,19 @@
                 <div class="nav-subtext text-[10px] font-normal text-slate-400 mt-0.5">Đối chiếu tuần, tháng &amp; năm</div>
               </div>
             </button>
+            <!-- MENU QUẢN LÝ TÀI KHOẢN (CHỈ HIỆN VỚI ADMIN) -->
+            <button
+              type="button"
+              id="navAccounts"
+              data-menu="accounts"
+              class="hidden nav-menu-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition text-left"
+            >
+              <span class="text-base">🔐</span>
+              <div>
+                <div>Quản lý tài khoản</div>
+                <div class="nav-subtext text-[10px] font-normal text-slate-400 mt-0.5">Phân quyền Admin &amp; Viewer</div>
+              </div>
+            </button>
           </nav>
         </div>
       </div>
@@ -160,6 +173,7 @@
             <span id="textToggleSidebar">Ẩn menu</span>
           </button>
 
+          <!-- NÚT EXPORT EXCEL (CHỈ HIỆN VỚI ADMIN Ở MÀN BÁO CÁO TỔNG HỢP) -->
           <button id="btnExportExcel" type="button" class="hidden inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -171,7 +185,10 @@
         <div class="flex items-center gap-3 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
           <img id="userAvatar" src="" alt="Avatar" class="w-7 h-7 rounded-full border border-slate-200 hidden" />
           <div class="text-right">
-            <div id="userName" class="text-xs font-semibold text-slate-700 leading-tight">Người dùng</div>
+            <div class="flex items-center justify-end gap-1.5">
+              <span id="userName" class="text-xs font-semibold text-slate-700 leading-tight">Người dùng</span>
+              <span id="userRoleBadge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Viewer</span>
+            </div>
             <div id="userEmail" class="text-[11px] text-slate-400 leading-tight">email@teko.vn</div>
           </div>
           <button id="btnLogout" type="button" class="ml-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-md text-xs font-semibold transition">
@@ -189,7 +206,7 @@
         </p>
       </div>
 
-      <!-- Header Banner (ẨN Ở TRANG CHỦ, HIỆN Ở BÁO CÁO & SO SÁNH) -->
+      <!-- Header Banner (ẨN Ở TRANG CHỦ, HIỆN Ở CÁC MENU CÒN LẠI) -->
       <div id="mainBanner" class="hidden bg-gradient-to-r from-sky-700 to-cyan-600 rounded-xl p-5 text-white shadow-sm mb-5 flex-shrink-0">
         <div class="text-[11px] font-semibold uppercase tracking-widest text-sky-200">
           SUPPORT PERFORMANCE &amp; OPERATION &nbsp;|&nbsp; MONITORING • ANALYTICS • PERFORMANCE • SLA
@@ -218,7 +235,7 @@
           </div>
 
           <form id="filterForm" autocomplete="off">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Tìm nhanh (Mã ID / Từ khóa)</label>
                 <input id="filterKeyword" type="text" autocomplete="off" placeholder="VD: 3678596, Quản lý đơn..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-500" />
@@ -270,6 +287,24 @@
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kênh tiếp nhận</label>
                 <select id="filterChannel" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
                   <option value="ALL">Tất cả kênh (Chat / Email)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
+                <select id="filterStatus" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả trạng thái</option>
+                  <option value="CLOSED">Đã đóng</option>
+                  <option value="OPEN">Đang mở</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Đánh giá SLA</label>
+                <select id="filterSla" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Tất cả đánh giá</option>
+                  <option value="Pass">Pass (Đạt SLA)</option>
+                  <option value="Fail">Fail (Trễ SLA)</option>
                 </select>
               </div>
             </div>
@@ -501,6 +536,82 @@
           </div>
         </div>
       </div>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN (CHỈ ADMIN THẤY)   -->
+      <!-- ========================================================= -->
+      <div id="viewAccounts" class="hidden animate-fade-in">
+        <!-- FORM THÊM / CẬP NHẬT PHÂN QUYỀN TÀI KHOẢN -->
+        <div class="card p-4 lg:p-5 mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold border border-sky-100">🔐</span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">Thêm / Cập nhật phân quyền tài khoản</h3>
+                <p class="text-[11px] text-slate-400">Cấp quyền Admin (xem toàn bộ, Export Excel, Live Real-Time, Quản lý tài khoản) hoặc Viewer (chỉ xem báo cáo)</p>
+              </div>
+            </div>
+            <p id="accountFormMsg" class="hidden text-xs rounded-lg px-3 py-1.5 font-semibold"></p>
+          </div>
+
+          <form id="accountForm" autocomplete="off" class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Email tài khoản Google <span class="text-rose-500">*</span></label>
+              <input id="inputAccountEmail" type="email" required placeholder="VD: nhanvien@teko.vn" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-500" />
+            </div>
+
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú / Họ tên</label>
+              <input id="inputAccountNote" type="text" placeholder="VD: Nguyễn Văn A - Team ERP" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-500" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Vai trò phân quyền</label>
+              <select id="selectAccountRole" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
+                <option value="Viewer">Viewer (Chỉ xem)</option>
+                <option value="Admin">Admin (Toàn quyền)</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <button type="submit" id="btnSaveAccount" class="w-full py-2 px-4 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-xs font-semibold text-white rounded-lg shadow-sm transition">
+                + Lưu phân quyền
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- BẢNG DANH SÁCH TÀI KHOẢN ĐÃ PHÂN QUYỀN -->
+        <div class="card p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-700 text-sm">Danh sách tài khoản được phân quyền</h3>
+              <p class="text-xs text-slate-400">Các tài khoản thuộc @teko.vn / @phongvu.vn chưa có trong danh sách mặc định nhận quyền Viewer</p>
+            </div>
+            <span id="accountCountBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700">
+              1 tài khoản
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+                  <th class="py-2.5 px-3.5">STT</th>
+                  <th class="py-2.5 px-3.5">Email tài khoản</th>
+                  <th class="py-2.5 px-3.5">Ghi chú / Họ tên</th>
+                  <th class="py-2.5 px-3.5 text-center">Vai trò</th>
+                  <th class="py-2.5 px-3.5">Cập nhật lúc</th>
+                  <th class="py-2.5 px-3.5 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="accountTableBody" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="py-6 text-center text-slate-400">Đang tải danh sách phân quyền...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 
@@ -508,7 +619,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, remove, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDWy82f4KYhT4VUuKGuNPZFJ-Kil_yDM40",
@@ -521,7 +632,7 @@
     };
 
     const ALLOWED_DOMAINS = ["@teko.vn", "@phongvu.vn"];
-    const VIP_EMAILS = ["duc5022018@gmail.com"];
+    const ROOT_ADMIN_EMAIL = "duc.hn@teko.vn";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -539,7 +650,6 @@
 
     const LOGIN_DATE_KEY = "teko_dashboard_login_date";
     const ACTIVE_MENU_KEY = "teko_dashboard_active_menu";
-    const VALID_MENUS = ["home", "overview", "compare"];
 
     const getTodayKey = () => {
       const now = new Date();
@@ -554,21 +664,72 @@
       domain: "ALL",
       team: "ALL",
       assignee: "ALL",
-      channel: "ALL"
+      channel: "ALL",
+      status: "ALL",
+      sla: "ALL"
     });
 
     let allReportsByYear = {};
+    let permissionsMap = {}; // { [emailKey]: { email, role: "Admin"|"Viewer", note, updated_at } }
+    let currentUserEmail = "";
+    let currentUserRole = "Viewer"; // "Admin" | "Viewer"
     let currentFilteredRecords = [];
     let charts = {};
     let isFirstLoad = true;
     let dbListenerRef = null;
-    let activeMenu = "home"; // "home" | "overview" | "compare"
+    let permListenerRef = null;
+    let activeMenu = "home"; // "home" | "overview" | "compare" | "accounts"
     let compareMode = "week"; // "week" | "month" | "year"
     let compareGroupMap = new Map();
     let appliedFilters = getDefaultFilters();
 
+    function encodeEmailKey(email) {
+      return String(email || "").trim().toLowerCase().replace(/\./g, "_dot_").replace(/@/g, "_at_").replace(/[#$\[\]/]/g, "_");
+    }
+
+    function resolveUserRole(email) {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      if (!cleanEmail) return "Viewer";
+      if (cleanEmail === ROOT_ADMIN_EMAIL.toLowerCase()) return "Admin";
+      const key = encodeEmailKey(cleanEmail);
+      const record = permissionsMap[key];
+      if (record && record.role === "Admin") return "Admin";
+      return "Viewer";
+    }
+
+    function applyRolePermissionsUI() {
+      const isAdmin = currentUserRole === "Admin";
+
+      const roleBadge = document.getElementById("userRoleBadge");
+      roleBadge.textContent = isAdmin ? "Admin" : "Viewer";
+      roleBadge.className = isAdmin
+        ? "px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200"
+        : "px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600";
+
+      // Khung Trạng thái Live Real-Time trên Sidebar
+      document.getElementById("adminConnectionCard").classList.toggle("hidden", !isAdmin);
+
+      // Menu Quản lý tài khoản trên Sidebar
+      document.getElementById("navAccounts").classList.toggle("hidden", !isAdmin);
+
+      // Nút Export Excel ở màn Báo cáo tổng hợp
+      const exportBtn = document.getElementById("btnExportExcel");
+      if (isAdmin && activeMenu === "overview") {
+        exportBtn.classList.remove("hidden");
+      } else {
+        exportBtn.classList.add("hidden");
+      }
+
+      // Nếu không phải Admin mà đang đứng ở tab Quản lý tài khoản -> đẩy về Trang chủ
+      if (!isAdmin && activeMenu === "accounts") {
+        switchMainMenu("home");
+      }
+    }
+
     function switchMainMenu(menu) {
-      const targetMenu = VALID_MENUS.includes(menu) ? menu : "home";
+      const isAdmin = currentUserRole === "Admin";
+      const validMenus = isAdmin ? ["home", "overview", "compare", "accounts"] : ["home", "overview", "compare"];
+      const targetMenu = validMenus.includes(menu) ? menu : "home";
       activeMenu = targetMenu;
       sessionStorage.setItem(ACTIVE_MENU_KEY, targetMenu);
 
@@ -590,33 +751,40 @@
       const mainBanner = document.getElementById("mainBanner");
       const viewOverview = document.getElementById("viewOverview");
       const viewCompare = document.getElementById("viewCompare");
+      const viewAccounts = document.getElementById("viewAccounts");
       const bannerTitle = document.getElementById("mainBannerTitle");
       const bannerDesc = document.getElementById("mainBannerDesc");
       const exportBtn = document.getElementById("btnExportExcel");
 
+      viewHome.classList.add("hidden");
+      mainBanner.classList.add("hidden");
+      viewOverview.classList.add("hidden");
+      viewCompare.classList.add("hidden");
+      viewAccounts.classList.add("hidden");
+      exportBtn.classList.add("hidden");
+
       if (targetMenu === "home") {
         viewHome.classList.remove("hidden");
-        mainBanner.classList.add("hidden");
-        viewOverview.classList.add("hidden");
-        viewCompare.classList.add("hidden");
-        exportBtn.classList.add("hidden");
       } else if (targetMenu === "compare") {
-        viewHome.classList.add("hidden");
         mainBanner.classList.remove("hidden");
-        viewOverview.classList.add("hidden");
         viewCompare.classList.remove("hidden");
-        exportBtn.classList.add("hidden");
         bannerTitle.textContent = "TEKO SUPPORT DASHBOARD — SO SÁNH SẢN LƯỢNG";
         bannerDesc.textContent = "Đối chiếu sản lượng ticket, tỷ lệ hoàn thành và chất lượng SLA giữa các tuần, tháng hoặc năm.";
         populateCompareScopeFilters();
         populateComparisonOptions(false);
         setTimeout(() => { if (charts["chartComparison"]) charts["chartComparison"].resize(); }, 50);
-      } else {
-        viewHome.classList.add("hidden");
+      } else if (targetMenu === "accounts" && isAdmin) {
         mainBanner.classList.remove("hidden");
-        viewCompare.classList.add("hidden");
+        viewAccounts.classList.remove("hidden");
+        bannerTitle.textContent = "TEKO SUPPORT DASHBOARD — QUẢN LÝ TÀI KHOẢN";
+        bannerDesc.textContent = "Phân quyền truy cập hệ thống (Admin / Viewer) cho các thành viên.";
+        renderAccountsTable();
+      } else {
+        mainBanner.classList.remove("hidden");
         viewOverview.classList.remove("hidden");
-        exportBtn.classList.remove("hidden");
+        if (isAdmin) {
+          exportBtn.classList.remove("hidden");
+        }
         bannerTitle.textContent = "TEKO SUPPORT DASHBOARD — BÁO CÁO TỔNG HỢP";
         bannerDesc.textContent = "Dashboard quản trị hiệu suất, chất lượng dịch vụ và hoạt động vận hành của Team Support.";
         setTimeout(() => { Object.values(charts).forEach(c => c && c.resize()); }, 50);
@@ -652,7 +820,7 @@
       showYearWarning(false);
       document.getElementById("filterKeyword").value = "";
       document.getElementById("filterYear").value = "";
-      ["filterMonth", "filterWeek", "filterDomain", "filterTeam", "filterAssignee", "filterChannel"].forEach(id => {
+      ["filterMonth", "filterWeek", "filterDomain", "filterTeam", "filterAssignee", "filterChannel", "filterStatus", "filterSla"].forEach(id => {
         document.getElementById(id).value = "ALL";
       });
       populateFilterOptions(true);
@@ -710,8 +878,12 @@
 
     async function clearSessionAndSignOut(message = "") {
       if (dbListenerRef) { off(dbListenerRef); dbListenerRef = null; }
+      if (permListenerRef) { off(permListenerRef); permListenerRef = null; }
       isFirstLoad = true;
       allReportsByYear = {};
+      permissionsMap = {};
+      currentUserEmail = "";
+      currentUserRole = "Viewer";
       resetAllFiltersToDefault(false);
       localStorage.removeItem(LOGIN_DATE_KEY);
       sessionStorage.clear();
@@ -761,14 +933,17 @@
           localStorage.setItem(LOGIN_DATE_KEY, today);
         }
 
-        const emailLower = (user.email || "").toLowerCase();
+        const emailLower = (user.email || "").trim().toLowerCase();
         const matchDomain = ALLOWED_DOMAINS.some(d => emailLower.endsWith(d.toLowerCase()));
-        const matchVip = VIP_EMAILS.some(e => emailLower === e.toLowerCase());
+        const isRootAdmin = emailLower === ROOT_ADMIN_EMAIL.toLowerCase();
 
-        if (!matchDomain && !matchVip) {
+        if (!matchDomain && !isRootAdmin) {
           await clearSessionAndSignOut(`Tài khoản ${user.email} chưa được cấp quyền truy cập báo cáo này.`);
           return;
         }
+
+        currentUserEmail = emailLower;
+        currentUserRole = resolveUserRole(emailLower);
 
         document.getElementById("userName").textContent = user.displayName || "Thành viên";
         document.getElementById("userEmail").textContent = user.email || "";
@@ -782,15 +957,15 @@
 
         isFirstLoad = true;
         resetAllFiltersToDefault(false);
+        applyRolePermissionsUI();
 
-        // Nếu đang ở một menu và nhấn F5 -> giữ nguyên menu đó; còn nếu mới đăng nhập -> mặc định vào Trang chủ ("home")
         const savedMenu = sessionStorage.getItem(ACTIVE_MENU_KEY);
-        switchMainMenu(VALID_MENUS.includes(savedMenu) ? savedMenu : "home");
+        switchMainMenu(savedMenu || "home");
 
         authLoadingScreen.classList.add("hidden");
         loginScreen.classList.add("hidden");
         dashboardApp.classList.remove("hidden");
-        startRealtimeListener();
+        startRealtimeListeners();
       } else {
         authLoadingScreen.classList.add("hidden");
         dashboardApp.classList.add("hidden");
@@ -805,66 +980,82 @@
       }
     }, 60 * 1000);
 
-    function startRealtimeListener() {
-      if (dbListenerRef) return;
-      dbListenerRef = ref(db, "reports");
+    function startRealtimeListeners() {
+      // 1. Lắng nghe phân quyền tài khoản
+      if (!permListenerRef) {
+        permListenerRef = ref(db, "permissions");
+        onValue(permListenerRef, (snapshot) => {
+          permissionsMap = snapshot.val() || {};
+          currentUserRole = resolveUserRole(currentUserEmail);
+          applyRolePermissionsUI();
+          if (activeMenu === "accounts" && currentUserRole === "Admin") {
+            renderAccountsTable();
+          }
+        }, (err) => {
+          console.warn("Permissions listener warning:", err);
+        });
+      }
 
-      onValue(dbListenerRef, (snapshot) => {
-        const val = snapshot.val();
-        const connEl = document.getElementById("connStatus");
-        if (!val) {
-          connEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Chưa có dữ liệu`;
-          return;
-        }
+      // 2. Lắng nghe dữ liệu báo cáo
+      if (!dbListenerRef) {
+        dbListenerRef = ref(db, "reports");
+        onValue(dbListenerRef, (snapshot) => {
+          const val = snapshot.val();
+          const connEl = document.getElementById("connStatus");
+          if (!val) {
+            connEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Chưa có dữ liệu`;
+            return;
+          }
 
-        allReportsByYear = val;
-        connEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Real-Time`;
+          allReportsByYear = val;
+          connEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Real-Time`;
 
-        const yearSelect = document.getElementById("filterYear");
-        const compareYearSelect = document.getElementById("compareYear");
-        const currentSelectedYear = yearSelect.value;
-        const currentCompareYear = compareYearSelect.value;
-        const years = Object.keys(allReportsByYear).sort();
+          const yearSelect = document.getElementById("filterYear");
+          const compareYearSelect = document.getElementById("compareYear");
+          const currentSelectedYear = yearSelect.value;
+          const currentCompareYear = compareYearSelect.value;
+          const years = Object.keys(allReportsByYear).sort();
 
-        const yearOptionsHtml = `<option value="">Chọn năm</option>` +
-          years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
+          const yearOptionsHtml = `<option value="">Chọn năm</option>` +
+            years.map(y => `<option value="${y}">Năm ${y} (Report_${y})</option>`).join("");
 
-        yearSelect.innerHTML = yearOptionsHtml;
-        compareYearSelect.innerHTML = yearOptionsHtml;
+          yearSelect.innerHTML = yearOptionsHtml;
+          compareYearSelect.innerHTML = yearOptionsHtml;
 
-        if (isFirstLoad) {
-          yearSelect.value = "";
-          compareYearSelect.value = "";
-          document.getElementById("filterKeyword").value = "";
-          appliedFilters = getDefaultFilters();
-          populateFilterOptions(true);
-          populateCompareScopeFilters();
-          populateComparisonOptions(true);
-          isFirstLoad = false;
-        } else {
-          if (currentSelectedYear && years.includes(currentSelectedYear)) {
-            yearSelect.value = currentSelectedYear;
-            populateFilterOptions(false);
-          } else {
+          if (isFirstLoad) {
             yearSelect.value = "";
-            appliedFilters.year = "";
-            populateFilterOptions(true);
-          }
-
-          if (currentCompareYear && years.includes(currentCompareYear)) {
-            compareYearSelect.value = currentCompareYear;
-          } else {
             compareYearSelect.value = "";
-          }
-          populateCompareScopeFilters();
-          populateComparisonOptions(false);
-        }
+            document.getElementById("filterKeyword").value = "";
+            appliedFilters = getDefaultFilters();
+            populateFilterOptions(true);
+            populateCompareScopeFilters();
+            populateComparisonOptions(true);
+            isFirstLoad = false;
+          } else {
+            if (currentSelectedYear && years.includes(currentSelectedYear)) {
+              yearSelect.value = currentSelectedYear;
+              populateFilterOptions(false);
+            } else {
+              yearSelect.value = "";
+              appliedFilters.year = "";
+              populateFilterOptions(true);
+            }
 
-        renderDashboard();
-      }, (error) => {
-        document.getElementById("connStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Lỗi quyền truy cập`;
-        console.error("Firebase Error:", error);
-      });
+            if (currentCompareYear && years.includes(currentCompareYear)) {
+              compareYearSelect.value = currentCompareYear;
+            } else {
+              compareYearSelect.value = "";
+            }
+            populateCompareScopeFilters();
+            populateComparisonOptions(false);
+          }
+
+          renderDashboard();
+        }, (error) => {
+          document.getElementById("connStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Lỗi quyền truy cập`;
+          console.error("Firebase Error:", error);
+        });
+      }
     }
 
     function populateWeekOptions(forceDefault = false) {
@@ -939,7 +1130,9 @@
         domain: document.getElementById("filterDomain").value,
         team: document.getElementById("filterTeam").value,
         assignee: document.getElementById("filterAssignee").value,
-        channel: document.getElementById("filterChannel").value
+        channel: document.getElementById("filterChannel").value,
+        status: document.getElementById("filterStatus").value,
+        sla: document.getElementById("filterSla").value
       };
     }
 
@@ -956,7 +1149,7 @@
     }
 
     function renderDashboard() {
-      const { keyword, year, month, week, domain, team, assignee, channel } = appliedFilters;
+      const { keyword, year, month, week, domain, team, assignee, channel, status, sla } = appliedFilters;
 
       if (!year) {
         currentFilteredRecords = [];
@@ -991,6 +1184,13 @@
         if (team !== "ALL" && r.team !== team) return false;
         if (assignee !== "ALL" && r.assignee !== assignee) return false;
         if (channel !== "ALL" && r.channel !== channel) return false;
+
+        const isClosed = String(r.status || "").toLowerCase().includes("đã đóng");
+        if (status === "CLOSED" && !isClosed) return false;
+        if (status === "OPEN" && isClosed) return false;
+
+        if (sla !== "ALL" && String(r.sla_status || "") !== sla) return false;
+
         if (keyword) {
           const searchPool = `${r.id} ${r.domain} ${r.assignee} ${r.req_group} ${r.req_type} ${r.status}`.toLowerCase();
           if (!searchPool.includes(keyword)) return false;
@@ -1258,6 +1458,89 @@
       `).join("");
     }
 
+    // HIỂN THỊ BẢNG QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN
+    function renderAccountsTable() {
+      const tbody = document.getElementById("accountTableBody");
+      const badge = document.getElementById("accountCountBadge");
+
+      const entries = Object.entries(permissionsMap || {})
+        .map(([key, item]) => ({ key, ...item }))
+        .filter(item => item.email && item.email.toLowerCase() !== ROOT_ADMIN_EMAIL.toLowerCase())
+        .sort((a, b) => (a.email || "").localeCompare(b.email || ""));
+
+      const allRows = [
+        {
+          key: "root",
+          email: ROOT_ADMIN_EMAIL,
+          note: "Tài khoản Admin mặc định",
+          role: "Admin",
+          updated_at: "Mặc định hệ thống",
+          isRoot: true
+        },
+        ...entries.map(e => ({ ...e, isRoot: false }))
+      ];
+
+      badge.textContent = `${allRows.length} tài khoản`;
+
+      tbody.innerHTML = allRows.map((acc, idx) => {
+        const rolePill = acc.role === "Admin"
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-bold">Admin</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">Viewer</span>`;
+
+        const actionHtml = acc.isRoot
+          ? `<span class="text-[11px] text-slate-400 italic">Mặc định</span>`
+          : `<div class="inline-flex items-center gap-1.5">
+              <button type="button" data-edit-email="${acc.email}" data-edit-note="${acc.note || ""}" data-edit-role="${acc.role || "Viewer"}" class="btn-edit-acc px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">Sửa</button>
+              <button type="button" data-del-key="${acc.key}" data-del-email="${acc.email}" class="btn-del-acc px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold transition">Xóa</button>
+            </div>`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3.5 text-slate-500 font-mono">${idx + 1}</td>
+            <td class="py-2.5 px-3.5 font-semibold text-slate-800">${acc.email}</td>
+            <td class="py-2.5 px-3.5 text-slate-600">${acc.note || "—"}</td>
+            <td class="py-2.5 px-3.5 text-center">${rolePill}</td>
+            <td class="py-2.5 px-3.5 text-slate-400 font-mono">${acc.updated_at || "—"}</td>
+            <td class="py-2.5 px-3.5 text-right">${actionHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".btn-edit-acc").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("inputAccountEmail").value = btn.getAttribute("data-edit-email") || "";
+          document.getElementById("inputAccountNote").value = btn.getAttribute("data-edit-note") || "";
+          document.getElementById("selectAccountRole").value = btn.getAttribute("data-edit-role") || "Viewer";
+          document.getElementById("inputAccountEmail").focus();
+        });
+      });
+
+      tbody.querySelectorAll(".btn-del-acc").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const delKey = btn.getAttribute("data-del-key");
+          const delEmail = btn.getAttribute("data-del-email");
+          if (!delKey) return;
+          if (!confirm(`Bạn có chắc muốn xóa phân quyền của tài khoản ${delEmail}?`)) return;
+          try {
+            await remove(ref(db, `permissions/${delKey}`));
+            showAccountFormMessage(`Đã xóa phân quyền của ${delEmail}`, true);
+          } catch (err) {
+            showAccountFormMessage("Lỗi khi xóa: " + err.message, false);
+          }
+        });
+      });
+    }
+
+    function showAccountFormMessage(text, isSuccess = true) {
+      const msgEl = document.getElementById("accountFormMsg");
+      msgEl.textContent = text;
+      msgEl.className = isSuccess
+        ? "text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 font-semibold"
+        : "text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5 font-semibold";
+      msgEl.classList.remove("hidden");
+      setTimeout(() => msgEl.classList.add("hidden"), 4000);
+    }
+
     function updateDailyTrendChart(data) {
       const map = {};
       data.forEach(r => {
@@ -1374,7 +1657,7 @@
       });
     }
 
-    // SỰ KIỆN CHUYỂN ĐỔI 3 MENU CHÍNH TRÊN SIDEBAR
+    // SỰ KIỆN CHUYỂN ĐỔI MENU TRÊN SIDEBAR
     document.querySelectorAll(".nav-menu-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         switchMainMenu(btn.getAttribute("data-menu"));
@@ -1393,6 +1676,7 @@
     });
 
     document.getElementById("btnExportExcel").addEventListener("click", () => {
+      if (currentUserRole !== "Admin") return;
       if (!appliedFilters.year) {
         showYearWarning(true);
         alert("Vui lòng chọn năm báo cáo trước khi xuất Excel!");
@@ -1510,6 +1794,44 @@
       });
       populateCompareScopeFilters();
       populateComparisonOptions(true);
+    });
+
+    // SỰ KIỆN LƯU PHÂN QUYỀN TÀI KHOẢN
+    document.getElementById("accountForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (currentUserRole !== "Admin") return;
+
+      const rawEmail = document.getElementById("inputAccountEmail").value.trim().toLowerCase();
+      const note = document.getElementById("inputAccountNote").value.trim();
+      const role = document.getElementById("selectAccountRole").value === "Admin" ? "Admin" : "Viewer";
+
+      if (!rawEmail) {
+        showAccountFormMessage("Vui lòng nhập email tài khoản", false);
+        return;
+      }
+      if (rawEmail === ROOT_ADMIN_EMAIL.toLowerCase()) {
+        showAccountFormMessage("Tài khoản duc.hn@teko.vn đã là Admin mặc định", false);
+        return;
+      }
+
+      const now = new Date();
+      const updatedAt = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} ${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+      const key = encodeEmailKey(rawEmail);
+
+      try {
+        await set(ref(db, `permissions/${key}`), {
+          email: rawEmail,
+          note,
+          role,
+          updated_at: updatedAt
+        });
+        document.getElementById("inputAccountEmail").value = "";
+        document.getElementById("inputAccountNote").value = "";
+        document.getElementById("selectAccountRole").value = "Viewer";
+        showAccountFormMessage(`Đã lưu quyền ${role} cho ${rawEmail}`, true);
+      } catch (err) {
+        showAccountFormMessage("Không thể lưu phân quyền (kiểm tra Rules Firebase): " + err.message, false);
+      }
     });
   </script>
 </body>
