@@ -241,8 +241,8 @@
 
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Tuần</label>
-                <select id="filterWeek" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-sky-500">
-                  <option value="ALL">Tất cả các tuần</option>
+                <select id="filterWeek" autocomplete="off" disabled class="w-full bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-400 cursor-not-allowed focus:bg-white focus:outline-none focus:border-sky-500">
+                  <option value="ALL">Chọn năm &amp; tháng trước</option>
                 </select>
               </div>
 
@@ -1048,15 +1048,30 @@
       }
     }
 
+    // BẮT BUỘC CHỌN NĂM & THÁNG RỒI MỚI NẠP DỮ LIỆU TUẦN
     function populateWeekOptions(forceDefault = false) {
       const selectedYear = document.getElementById("filterYear").value;
       const selectedMonth = document.getElementById("filterMonth").value;
-      const yearObj = selectedYear ? (allReportsByYear[selectedYear] || {}) : {};
-      const records = yearObj.records || [];
+      const weekSelect = document.getElementById("filterWeek");
 
-      const scopedRecords = selectedMonth === "ALL"
-        ? records
-        : records.filter(r => r.month === selectedMonth);
+      // Nếu chưa chọn Năm hoặc chưa chọn Tháng cụ thể (đang để ALL) -> khóa ô Tuần & để trống danh sách
+      if (!selectedYear || !selectedMonth || selectedMonth === "ALL") {
+        weekSelect.innerHTML = `<option value="ALL">Chọn năm &amp; tháng trước</option>`;
+        weekSelect.value = "ALL";
+        weekSelect.disabled = true;
+        weekSelect.classList.remove("bg-slate-50", "text-slate-800");
+        weekSelect.classList.add("bg-slate-100", "text-slate-400", "cursor-not-allowed");
+        return;
+      }
+
+      // Đã chọn đủ Năm & Tháng -> mở khóa ô Tuần và nạp các tuần thuộc tháng đó
+      weekSelect.disabled = false;
+      weekSelect.classList.remove("bg-slate-100", "text-slate-400", "cursor-not-allowed");
+      weekSelect.classList.add("bg-slate-50", "text-slate-800");
+
+      const yearObj = allReportsByYear[selectedYear] || {};
+      const records = yearObj.records || [];
+      const scopedRecords = records.filter(r => r.month === selectedMonth);
 
       const weekMap = new Map();
       scopedRecords.forEach(r => {
@@ -1112,11 +1127,14 @@
     }
 
     function readCurrentFormFilters() {
+      const year = document.getElementById("filterYear").value;
+      const month = document.getElementById("filterMonth").value;
+      const week = (!year || month === "ALL") ? "ALL" : document.getElementById("filterWeek").value;
       return {
         keyword: document.getElementById("filterKeyword").value.trim().toLowerCase(),
-        year: document.getElementById("filterYear").value,
-        month: document.getElementById("filterMonth").value,
-        week: document.getElementById("filterWeek").value,
+        year,
+        month,
+        week,
         domain: document.getElementById("filterDomain").value,
         team: document.getElementById("filterTeam").value,
         assignee: document.getElementById("filterAssignee").value,
@@ -1169,7 +1187,7 @@
       const rawRecords = yearObj.records || [];
       const filtered = rawRecords.filter(r => {
         if (month !== "ALL" && r.month !== month) return false;
-        if (week !== "ALL" && getIsoWeekInfo(r).key !== week) return false;
+        if (month !== "ALL" && week !== "ALL" && getIsoWeekInfo(r).key !== week) return false;
         if (domain !== "ALL" && r.domain !== domain) return false;
         if (team !== "ALL" && r.team !== team) return false;
         if (assignee !== "ALL" && r.assignee !== assignee) return false;
