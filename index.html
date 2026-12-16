@@ -9,8 +9,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f1f5f9; }
-    .card { background: #ffffff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f1f5f9; transition: background-color 0.2s ease, color 0.2s ease; }
+    .card { background: #ffffff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; transition: background-color 0.2s ease, border-color 0.2s ease; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     #sidebarFilter::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
@@ -30,6 +30,68 @@
     .animate-fade-in {
       animation: fadeInSmooth 0.25s ease-out forwards;
     }
+
+    /* ================= DARK MODE STYLES ================= */
+    body.dark-mode { background-color: #0b1120; color: #f1f5f9; }
+    body.dark-mode .card { background-color: #1e293b; border-color: #334155; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+    body.dark-mode #topUserCard,
+    body.dark-mode #btnToggleSidebar,
+    body.dark-mode #btnThemeToggle {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode #btnToggleSidebar:hover,
+    body.dark-mode #btnThemeToggle:hover {
+      background-color: #334155 !important;
+    }
+    body.dark-mode #btnToggleSidebar svg { color: #e2e8f0 !important; }
+    body.dark-mode .text-slate-800,
+    body.dark-mode .text-slate-900 { color: #f1f5f9 !important; }
+    body.dark-mode .text-slate-700 { color: #e2e8f0 !important; }
+    body.dark-mode .text-slate-600 { color: #cbd5e1 !important; }
+    body.dark-mode .text-slate-500 { color: #94a3b8 !important; }
+    body.dark-mode .border-slate-100,
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-300 { border-color: #334155 !important; }
+    body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #334155 !important; }
+    body.dark-mode thead tr.bg-slate-100 { background-color: #0f172a !important; color: #cbd5e1 !important; }
+    body.dark-mode tbody tr:hover { background-color: rgba(51, 65, 85, 0.5) !important; }
+    body.dark-mode tbody tr.bg-slate-50\/70 { background-color: rgba(15, 23, 42, 0.55) !important; }
+    body.dark-mode input,
+    body.dark-mode select {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode select:disabled {
+      background-color: #172033 !important;
+      color: #64748b !important;
+    }
+    body.dark-mode #btnResetFilter,
+    body.dark-mode #btnResetCompare,
+    body.dark-mode .btn-edit-acc {
+      background-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode #btnResetFilter:hover,
+    body.dark-mode #btnResetCompare:hover,
+    body.dark-mode .btn-edit-acc:hover {
+      background-color: #475569 !important;
+    }
+    body.dark-mode .inline-flex.rounded-lg.bg-slate-100 {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode #btnLogout {
+      background-color: rgba(225, 29, 72, 0.15) !important;
+      border-color: rgba(244, 63, 94, 0.35) !important;
+      color: #fda4af !important;
+    }
+    body.dark-mode #btnLogout:hover {
+      background-color: rgba(225, 29, 72, 0.28) !important;
+    }
+    body.dark-mode ::-webkit-scrollbar-thumb { background: #475569; }
   </style>
 </head>
 <body class="text-slate-800">
@@ -74,7 +136,7 @@
 
   <!-- GIAO DIỆN DASHBOARD CHÍNH -->
   <div id="dashboardApp" class="hidden min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row animate-fade-in">
-    <!-- SIDEBAR ĐIỀU HƯỚNG (MỞ RỘNG lg:w-72 ĐỂ HIỆN TRỌN VẸN PHỤ ĐỀ 1 DÒNG) -->
+    <!-- SIDEBAR ĐIỀU HƯỚNG -->
     <aside id="sidebarFilter" class="w-full lg:w-72 lg:h-full lg:overflow-y-auto bg-slate-900 text-white flex-shrink-0 p-5 flex flex-col justify-between">
       <div>
         <div class="flex items-center gap-3 pb-4 border-b border-slate-700">
@@ -169,18 +231,39 @@
           </button>
         </div>
 
-        <div class="flex items-center gap-3 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
-          <img id="userAvatar" src="" alt="Avatar" class="w-7 h-7 rounded-full border border-slate-200 hidden" />
-          <div class="text-right">
-            <div class="flex items-center justify-end gap-1.5">
-              <span id="userName" class="text-xs font-semibold text-slate-700 leading-tight">Người dùng</span>
-              <span id="userRoleBadge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Viewer</span>
-            </div>
-            <div id="userEmail" class="text-[11px] text-slate-400 leading-tight">email@teko.vn</div>
-          </div>
-          <button id="btnLogout" type="button" class="ml-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-md text-xs font-semibold transition">
-            Đăng xuất
+        <div class="flex items-center gap-2.5">
+          <!-- NÚT CHUYỂN GIAO DIỆN SÁNG / TỐI (CHỈ ICON) -->
+          <button
+            id="btnThemeToggle"
+            type="button"
+            title="Chuyển giao diện Sáng / Tối"
+            aria-label="Chuyển giao diện Sáng / Tối"
+            class="inline-flex items-center justify-center w-10 h-10 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg shadow-sm transition"
+          >
+            <!-- Icon Mặt trăng (hiện khi đang ở chế độ Sáng) -->
+            <svg id="iconMoon" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+            <!-- Icon Mặt trời (hiện khi đang ở chế độ Tối) -->
+            <svg id="iconSun" class="w-5 h-5 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+            </svg>
           </button>
+
+          <div id="topUserCard" class="flex items-center gap-3 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
+            <img id="userAvatar" src="" alt="Avatar" class="w-7 h-7 rounded-full border border-slate-200 hidden" />
+            <div class="text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <span id="userName" class="text-xs font-semibold text-slate-700 leading-tight">Người dùng</span>
+                <span id="userRoleBadge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Viewer</span>
+              </div>
+              <div id="userEmail" class="text-[11px] text-slate-400 leading-tight">email@teko.vn</div>
+            </div>
+            <button id="btnLogout" type="button" class="ml-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-md text-xs font-semibold transition">
+              Đăng xuất
+            </button>
+          </div>
         </div>
       </div>
 
@@ -611,9 +694,50 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    Chart.defaults.color = "#0f172a";
-    Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
-    Chart.defaults.font.weight = "600";
+    // ================= QUẢN LÝ CHẾ ĐỘ SÁNG / TỐI =================
+    const THEME_KEY = "teko_dashboard_theme";
+    let isDarkMode = localStorage.getItem(THEME_KEY) === "dark";
+
+    function syncChartThemeDefaults() {
+      const textColor = isDarkMode ? "#e2e8f0" : "#0f172a";
+      const gridColor = isDarkMode ? "rgba(148, 163, 184, 0.15)" : "rgba(15, 23, 42, 0.08)";
+      Chart.defaults.color = textColor;
+      Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
+      Chart.defaults.font.weight = "600";
+
+      Object.values(charts).forEach(chart => {
+        if (!chart) return;
+        if (chart.options.plugins?.legend?.labels) {
+          chart.options.plugins.legend.labels.color = textColor;
+        }
+        if (chart.options.scales?.x) {
+          if (chart.options.scales.x.ticks) chart.options.scales.x.ticks.color = textColor;
+          if (chart.options.scales.x.grid) chart.options.scales.x.grid.color = gridColor;
+        }
+        if (chart.options.scales?.y) {
+          if (chart.options.scales.y.ticks) chart.options.scales.y.ticks.color = textColor;
+          if (chart.options.scales.y.grid) chart.options.scales.y.grid.color = gridColor;
+        }
+        chart.update("none");
+      });
+    }
+
+    function applyTheme(dark) {
+      isDarkMode = Boolean(dark);
+      document.body.classList.toggle("dark-mode", isDarkMode);
+      const iconMoon = document.getElementById("iconMoon");
+      const iconSun = document.getElementById("iconSun");
+      if (iconMoon && iconSun) {
+        iconMoon.classList.toggle("hidden", isDarkMode);
+        iconSun.classList.toggle("hidden", !isDarkMode);
+      }
+      localStorage.setItem(THEME_KEY, isDarkMode ? "dark" : "light");
+      syncChartThemeDefaults();
+    }
+
+    document.getElementById("btnThemeToggle").addEventListener("click", () => {
+      applyTheme(!isDarkMode);
+    });
 
     function createFreshGoogleProvider() {
       const p = new GoogleAuthProvider();
@@ -655,6 +779,8 @@
     let compareMode = "week"; // "week" | "month" | "year"
     let compareGroupMap = new Map();
     let appliedFilters = getDefaultFilters();
+
+    applyTheme(isDarkMode);
 
     function encodeEmailKey(email) {
       return String(email || "").trim().toLowerCase().replace(/\./g, "_dot_").replace(/@/g, "_at_").replace(/[#$\[\]/]/g, "_");
@@ -1054,7 +1180,6 @@
       const selectedMonth = document.getElementById("filterMonth").value;
       const weekSelect = document.getElementById("filterWeek");
 
-      // Nếu chưa chọn Năm hoặc chưa chọn Tháng cụ thể (đang để ALL) -> khóa ô Tuần & để trống danh sách
       if (!selectedYear || !selectedMonth || selectedMonth === "ALL") {
         weekSelect.innerHTML = `<option value="ALL">Chọn năm &amp; tháng trước</option>`;
         weekSelect.value = "ALL";
@@ -1064,7 +1189,6 @@
         return;
       }
 
-      // Đã chọn đủ Năm & Tháng -> mở khóa ô Tuần và nạp các tuần thuộc tháng đó
       weekSelect.disabled = false;
       weekSelect.classList.remove("bg-slate-100", "text-slate-400", "cursor-not-allowed");
       weekSelect.classList.add("bg-slate-50", "text-slate-800");
@@ -1632,6 +1756,8 @@
     function renderChart(canvasId, type, data, extraOptions = {}) {
       if (charts[canvasId]) charts[canvasId].destroy();
       const ctx = document.getElementById(canvasId).getContext("2d");
+      const textColor = isDarkMode ? "#e2e8f0" : "#0f172a";
+      const gridColor = isDarkMode ? "rgba(148, 163, 184, 0.15)" : "rgba(15, 23, 42, 0.08)";
       charts[canvasId] = new Chart(ctx, {
         type,
         data,
@@ -1645,14 +1771,14 @@
               labels: {
                 boxWidth: 13,
                 padding: 16,
-                color: "#0f172a",
+                color: textColor,
                 font: { size: 12, weight: "700", family: "'Inter', system-ui, sans-serif" }
               }
             }
           },
           scales: (type === "line" || type === "bar") ? {
-            x: { ticks: { color: "#0f172a", font: { size: 11, weight: "600" } } },
-            y: { ticks: { color: "#0f172a", font: { size: 11, weight: "600" } } }
+            x: { ticks: { color: textColor, font: { size: 11, weight: "600" } }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor, font: { size: 11, weight: "600" } }, grid: { color: gridColor } }
           } : undefined,
           ...extraOptions
         }
