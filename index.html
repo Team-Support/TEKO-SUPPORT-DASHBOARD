@@ -252,18 +252,18 @@
           </button>
 
           <div id="topUserCard" class="flex items-center gap-3 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
-  <img id="userAvatar" src="" alt="Avatar" class="w-8 h-8 rounded-full border border-slate-200 hidden" />
-  <div class="text-left">
-    <div class="flex items-center justify-start gap-1.5">
-      <span id="userName" class="text-xs font-semibold text-slate-700 leading-tight">Người dùng</span>
-      <span id="userRoleBadge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Viewer</span>
-    </div>
-    <div id="userEmail" class="text-[11px] text-slate-400 leading-tight mt-0.5">email@teko.vn</div>
-  </div>
-  <button id="btnLogout" type="button" class="ml-1.5 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-md text-xs font-semibold transition">
-    Đăng xuất
-  </button>
-</div>
+            <img id="userAvatar" src="" alt="Avatar" class="w-7 h-7 rounded-full border border-slate-200 hidden" />
+            <div class="text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <span id="userName" class="text-xs font-semibold text-slate-700 leading-tight">Người dùng</span>
+                <span id="userRoleBadge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Viewer</span>
+              </div>
+              <div id="userEmail" class="text-[11px] text-slate-400 leading-tight">email@teko.vn</div>
+            </div>
+            <button id="btnLogout" type="button" class="ml-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-md text-xs font-semibold transition">
+              Đăng xuất
+            </button>
+          </div>
         </div>
       </div>
 
@@ -416,10 +416,23 @@
           </div>
         </div>
 
-        <!-- HÀNG 2: BIỂU ĐỒ XU HƯỚNG & NHÂN SỰ -->
+        <!-- HÀNG 2: BIỂU ĐỒ XU HƯỚNG (COMBO CHART + LÙI 1 CẤP) & NHÂN SỰ -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
           <div class="card p-5 lg:col-span-7">
-            <h3 class="font-bold text-slate-700 text-sm mb-3">Xu hướng Sản lượng Ticket &amp; Ca trễ theo Ngày</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 id="trendChartTitle" class="font-bold text-slate-700 text-sm">Xu hướng Sản lượng Ticket &amp; Ca trễ theo Ngày</h3>
+              <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                <button type="button" data-trend-gran="day" class="btn-trend-gran px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white shadow-sm transition">
+                  Ngày
+                </button>
+                <button type="button" data-trend-gran="week" class="btn-trend-gran px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-800 transition">
+                  Tuần
+                </button>
+                <button type="button" data-trend-gran="month" class="btn-trend-gran px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-800 transition">
+                  Tháng
+                </button>
+              </div>
+            </div>
             <div class="h-64"><canvas id="chartDailyTrend"></canvas></div>
           </div>
           <div class="card p-5 lg:col-span-5">
@@ -718,6 +731,9 @@
           if (chart.options.scales.y.ticks) chart.options.scales.y.ticks.color = textColor;
           if (chart.options.scales.y.grid) chart.options.scales.y.grid.color = gridColor;
         }
+        if (chart.options.scales?.y1) {
+          if (chart.options.scales.y1.ticks) chart.options.scales.y1.ticks.color = isDarkMode ? "#2dd4bf" : "#0d9488";
+        }
         chart.update("none");
       });
     }
@@ -779,6 +795,7 @@
     let compareMode = "week"; // "week" | "month" | "year"
     let compareGroupMap = new Map();
     let appliedFilters = getDefaultFilters();
+    let trendGranularity = "day"; // "day" | "week" | "month"
 
     applyTheme(isDarkMode);
 
@@ -918,6 +935,7 @@
         document.getElementById(id).value = "ALL";
       });
       populateFilterOptions(true);
+      setTrendGranularityUI("day");
       if (shouldRender) renderDashboard();
     }
 
@@ -963,6 +981,33 @@
         key: weekKey,
         label: `Tuần ${weekKey} (${fmt(monday)} - ${fmt(sunday)})`
       };
+    }
+
+    function getMondayOfIsoWeek(yearNum, weekNum) {
+      const jan4 = new Date(yearNum, 0, 4);
+      const dayOfWeek = jan4.getDay() || 7;
+      const week1Monday = new Date(yearNum, 0, 4 - dayOfWeek + 1);
+      const targetMonday = new Date(week1Monday);
+      targetMonday.setDate(week1Monday.getDate() + (weekNum - 1) * 7);
+      return targetMonday;
+    }
+
+    function setTrendGranularityUI(gran) {
+      trendGranularity = gran;
+      document.querySelectorAll(".btn-trend-gran").forEach(btn => {
+        const isActive = btn.getAttribute("data-trend-gran") === gran;
+        btn.classList.toggle("bg-sky-600", isActive);
+        btn.classList.toggle("text-white", isActive);
+        btn.classList.toggle("shadow-sm", isActive);
+        btn.classList.toggle("text-slate-600", !isActive);
+      });
+      const titleMap = {
+        day: "Xu hướng Sản lượng Ticket & Ca trễ theo Ngày",
+        week: "Xu hướng Sản lượng Ticket & Ca trễ theo Tuần",
+        month: "Xu hướng Sản lượng Ticket & Ca trễ theo Tháng"
+      };
+      const titleEl = document.getElementById("trendChartTitle");
+      if (titleEl) titleEl.textContent = titleMap[gran] || titleMap.day;
     }
 
     const authLoadingScreen = document.getElementById("authLoadingScreen");
@@ -1294,7 +1339,7 @@
         document.getElementById("kpiAvgTime").textContent = "TB xử lý: 0.0 giờ";
         document.getElementById("kpiLate").textContent = "0";
 
-        updateDailyTrendChart([]);
+        updateTrendComboChart([]);
         updateAssigneeChart([]);
         updateDomainChart([]);
         updateReqGroupChart([]);
@@ -1351,12 +1396,204 @@
       document.getElementById("kpiAvgTime").textContent = `TB xử lý: ${avgHours} giờ`;
       document.getElementById("kpiLate").textContent = late.toLocaleString("vi-VN");
 
-      updateDailyTrendChart(filtered);
+      updateTrendComboChart(filtered);
       updateAssigneeChart(filtered);
       updateDomainChart(filtered);
       updateReqGroupChart(filtered);
       updatePriorityChart(filtered);
       updateAlertTable(filtered);
+    }
+
+    // BIỂU ĐỒ KẾT HỢP CỘT + ĐƯỜNG (COMBO CHART) TỰ ĐỘNG LÙI 1 CẤP THEO BỘ LỌC
+    function updateTrendComboChart(data) {
+      const map = new Map();
+
+      if (trendGranularity === "month") {
+        // Đảm bảo đủ 12 tháng T01 -> T12 khi xem theo Tháng
+        for (let m = 1; m <= 12; m++) {
+          const mKey = String(m).padStart(2, "0");
+          map.set(mKey, { label: `T${mKey}`, total: 0, late: 0 });
+        }
+        data.forEach(r => {
+          const dt = parseRecordDate(r);
+          const mKey = r.month ? String(r.month).padStart(2, "0") : (dt ? String(dt.getMonth() + 1).padStart(2, "0") : "");
+          if (!mKey) return;
+          if (!map.has(mKey)) map.set(mKey, { label: `T${mKey}`, total: 0, late: 0 });
+          const bucket = map.get(mKey);
+          bucket.total++;
+          if (r.sla_status === "Fail") bucket.late++;
+        });
+      } else if (trendGranularity === "week") {
+        const weekSet = new Set();
+        data.forEach(r => {
+          const info = getIsoWeekInfo(r);
+          if (info.key) weekSet.add(info.key);
+        });
+        [...weekSet].sort().forEach(wk => {
+          map.set(wk, { label: `Tuần ${wk}`, total: 0, late: 0 });
+        });
+        data.forEach(r => {
+          const info = getIsoWeekInfo(r);
+          if (!info.key) return;
+          if (!map.has(info.key)) map.set(info.key, { label: `Tuần ${info.key}`, total: 0, late: 0 });
+          const bucket = map.get(info.key);
+          bucket.total++;
+          if (r.sla_status === "Fail") bucket.late++;
+        });
+      } else {
+        // Cấp độ Ngày: nếu đang lọc 1 Tuần cụ thể -> sinh đủ 7 ngày (Thứ 2 -> Chủ Nhật), ngày trống hiện 0
+        if (appliedFilters.year && appliedFilters.month !== "ALL" && appliedFilters.week !== "ALL") {
+          const yr = Number(appliedFilters.year);
+          const wk = Number(appliedFilters.week);
+          if (yr && wk) {
+            const mon = getMondayOfIsoWeek(yr, wk);
+            for (let i = 0; i < 7; i++) {
+              const cur = new Date(mon);
+              cur.setDate(mon.getDate() + i);
+              const isoKey = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
+              const displayLbl = `${String(cur.getDate()).padStart(2, "0")}-${String(cur.getMonth() + 1).padStart(2, "0")}-${cur.getFullYear()}`;
+              map.set(isoKey, { label: displayLbl, total: 0, late: 0 });
+            }
+          }
+        }
+
+        const sortedRecords = [...data].sort((a, b) => {
+          const da = parseRecordDate(a);
+          const dbDate = parseRecordDate(b);
+          return (da ? da.getTime() : 0) - (dbDate ? dbDate.getTime() : 0);
+        });
+
+        sortedRecords.forEach(r => {
+          const dt = parseRecordDate(r);
+          const isoKey = dt
+            ? `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`
+            : (r.date || "Không rõ");
+          const displayLbl = dt
+            ? `${String(dt.getDate()).padStart(2, "0")}-${String(dt.getMonth() + 1).padStart(2, "0")}-${dt.getFullYear()}`
+            : isoKey;
+
+          if (!map.has(isoKey)) {
+            map.set(isoKey, { label: displayLbl, total: 0, late: 0 });
+          }
+          const bucket = map.get(isoKey);
+          bucket.total++;
+          if (r.sla_status === "Fail") bucket.late++;
+        });
+      }
+
+      const orderedBuckets = (trendGranularity === "day")
+        ? [...map.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(e => e[1])
+        : [...map.values()];
+
+      const labels = orderedBuckets.map(b => b.label);
+      const totalData = orderedBuckets.map(b => b.total);
+      const lateData = orderedBuckets.map(b => b.late);
+      const slaRateData = orderedBuckets.map(b => b.total > 0 ? Number((((b.total - b.late) / b.total) * 100).toFixed(1)) : null);
+
+      const maxTotal = totalData.length > 0 ? Math.max(...totalData) : 0;
+      const suggestedYMax = maxTotal > 0 ? Math.ceil((maxTotal * 1.15) / 5) * 5 : 10;
+
+      if (charts["chartDailyTrend"]) charts["chartDailyTrend"].destroy();
+      const ctx = document.getElementById("chartDailyTrend").getContext("2d");
+      const textColor = isDarkMode ? "#e2e8f0" : "#0f172a";
+      const gridColor = isDarkMode ? "rgba(148, 163, 184, 0.15)" : "rgba(15, 23, 42, 0.08)";
+      const slaAxisColor = isDarkMode ? "#2dd4bf" : "#0d9488";
+
+      charts["chartDailyTrend"] = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              type: "line",
+              label: "Tỷ lệ đạt SLA (%)",
+              data: slaRateData,
+              yAxisID: "y1",
+              borderColor: "#14b8a6",
+              backgroundColor: "#14b8a6",
+              borderWidth: 2.5,
+              pointRadius: 3.5,
+              pointHoverRadius: 5,
+              tension: 0.35,
+              spanGaps: true,
+              order: 1
+            },
+            {
+              type: "bar",
+              label: "Tổng Ticket",
+              data: totalData,
+              yAxisID: "y",
+              backgroundColor: "#0284c7",
+              borderRadius: 5,
+              maxBarThickness: 28,
+              order: 2
+            },
+            {
+              type: "bar",
+              label: "Trễ SLA (Fail)",
+              data: lateData,
+              yAxisID: "y",
+              backgroundColor: "#e11d48",
+              borderRadius: 5,
+              maxBarThickness: 28,
+              order: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: {
+                boxWidth: 13,
+                padding: 16,
+                color: textColor,
+                font: { size: 12, weight: "700", family: "'Inter', system-ui, sans-serif" }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const lbl = context.dataset.label || "";
+                  const val = context.parsed.y;
+                  if (val === null || val === undefined) return `${lbl}: --`;
+                  return context.dataset.yAxisID === "y1" ? `${lbl}: ${val}%` : `${lbl}: ${val} ticket`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: textColor, font: { size: 11, weight: "600" } },
+              grid: { display: false }
+            },
+            y: {
+              type: "linear",
+              position: "left",
+              beginAtZero: true,
+              suggestedMax: suggestedYMax,
+              ticks: { color: textColor, font: { size: 11, weight: "600" }, precision: 0 },
+              grid: { color: gridColor }
+            },
+            y1: {
+              type: "linear",
+              position: "right",
+              min: 0,
+              max: 100,
+              ticks: {
+                color: slaAxisColor,
+                font: { size: 11, weight: "700" },
+                callback: (value) => `${value}%`
+              },
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
     }
 
     // NẠP DANH SÁCH KỲ (TUẦN / THÁNG / NĂM) VÀO 2 Ô CHỌN KỲ A & KỲ B
@@ -1667,24 +1904,6 @@
       setTimeout(() => msgEl.classList.add("hidden"), 4000);
     }
 
-    function updateDailyTrendChart(data) {
-      const map = {};
-      data.forEach(r => {
-        const d = r.date || "Không rõ";
-        if (!map[d]) map[d] = { total: 0, late: 0 };
-        map[d].total++;
-        if (r.sla_status === "Fail") map[d].late++;
-      });
-      const labels = Object.keys(map).sort((a, b) => a.split("-").reverse().join("-").localeCompare(b.split("-").reverse().join("-")));
-      renderChart("chartDailyTrend", "line", {
-        labels,
-        datasets: [
-          { label: "Tổng Ticket", data: labels.map(k => map[k].total), borderColor: "#0284c7", backgroundColor: "rgba(2, 132, 199, 0.12)", fill: true, tension: 0.3 },
-          { label: "Trễ SLA (Fail)", data: labels.map(k => map[k].late), borderColor: "#e11d48", backgroundColor: "#e11d48", tension: 0.3 }
-        ]
-      });
-    }
-
     function updateAssigneeChart(data) {
       const sorted = Object.entries(countBy(data, "assignee")).sort((a, b) => b[1] - a[1]);
       renderChart("chartAssignee", "bar", {
@@ -1785,6 +2004,15 @@
       });
     }
 
+    // SỰ KIỆN 3 NÚT CHUYỂN NHANH NGÀY | TUẦN | THÁNG TRÊN BIỂU ĐỒ XU HƯỚNG
+    document.querySelectorAll(".btn-trend-gran").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const gran = btn.getAttribute("data-trend-gran");
+        setTrendGranularityUI(gran);
+        updateTrendComboChart(currentFilteredRecords);
+      });
+    });
+
     // SỰ KIỆN CHUYỂN ĐỔI MENU TRÊN SIDEBAR
     document.querySelectorAll(".nav-menu-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1861,6 +2089,16 @@
       }
       showYearWarning(false);
       appliedFilters = nextFilters;
+
+      // Tự động lùi 1 cấp độ chi tiết trên biểu đồ xu hướng theo bộ lọc
+      if (nextFilters.month === "ALL") {
+        setTrendGranularityUI("month");
+      } else if (nextFilters.week === "ALL") {
+        setTrendGranularityUI("week");
+      } else {
+        setTrendGranularityUI("day");
+      }
+
       renderDashboard();
     });
 
