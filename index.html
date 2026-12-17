@@ -1245,7 +1245,7 @@
         if (month === "ALL") {
           text = `Năm ${year} (Xem theo Tháng)`;
         } else if (week === "ALL") {
-          text = `Tháng ${month}/${year} (Xem theo Tuần)`;
+          text = `Tháng ${month}/${year} (Xem theo Tháng)`;
         } else {
           text = `Tuần ${week} - Tháng ${month}/${year} (Xem Tuần / Ngày)`;
         }
@@ -1778,9 +1778,14 @@
           if (r.sla_status === "Fail") bucket.late++;
         });
       } else if (trendGranularity === "month") {
-        for (let m = 1; m <= 12; m++) {
-          const mKey = String(m).padStart(2, "0");
+        if (appliedFilters.month && appliedFilters.month !== "ALL") {
+          const mKey = String(appliedFilters.month).padStart(2, "0");
           map.set(mKey, { label: `T${mKey}`, total: 0, late: 0 });
+        } else {
+          for (let m = 1; m <= 12; m++) {
+            const mKey = String(m).padStart(2, "0");
+            map.set(mKey, { label: `T${mKey}`, total: 0, late: 0 });
+          }
         }
         data.forEach(r => {
           const dt = parseRecordDate(r);
@@ -2474,7 +2479,7 @@
       } else if (nextFilters.month === "ALL") {
         setTrendGranularityUI("month");
       } else if (nextFilters.week === "ALL") {
-        setTrendGranularityUI("week");
+        setTrendGranularityUI("month");
       } else {
         setTrendGranularityUI("week");
       }
