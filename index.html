@@ -115,6 +115,99 @@
       border-color: #334155 !important;
     }
     body.dark-mode ::-webkit-scrollbar-thumb { background: #475569; }
+    /* ================= CUSTOM PALETTE THEME (#243e72, #bbc6dc, #feefc8, #51504f, #ffffff) ================= */
+:root {
+  --pal-white: #ffffff;
+  --pal-cream: #feefc8;
+  --pal-ice: #bbc6dc;
+  --pal-navy: #243e72;
+  --pal-charcoal: #51504f;
+}
+
+body:not(.dark-mode) {
+  background-color: #f3f5f9 !important;
+  color: var(--pal-charcoal) !important;
+}
+
+/* Sidebar xanh navy đậm */
+#sidebarFilter {
+  background-color: var(--pal-navy) !important;
+  color: var(--pal-white) !important;
+}
+#sidebarFilter .border-slate-700,
+#sidebarFilter .border-slate-800 {
+  border-color: rgba(187, 198, 220, 0.25) !important;
+}
+#sidebarFilter p.text-sky-400 {
+  color: var(--pal-cream) !important;
+}
+
+/* Nút menu đang active trên Sidebar: nền trắng/vàng kem chữ navy giống ảnh mẫu */
+#sidebarFilter .nav-menu-btn.bg-sky-600 {
+  background-color: var(--pal-cream) !important;
+  color: var(--pal-navy) !important;
+}
+#sidebarFilter .nav-menu-btn:not(.bg-sky-600):hover {
+  background-color: rgba(187, 198, 220, 0.18) !important;
+}
+
+/* Banner tiêu đề chính */
+#mainBanner {
+  background: linear-gradient(135deg, #243e72 0%, #34528d 100%) !important;
+  color: var(--pal-white) !important;
+}
+#mainBanner .text-sky-200 {
+  color: var(--pal-cream) !important;
+}
+#mainBanner .text-sky-100 {
+  color: var(--pal-ice) !important;
+}
+
+/* Card & viền */
+body:not(.dark-mode) .card {
+  background-color: var(--pal-white) !important;
+  border-color: var(--pal-ice) !important;
+}
+body:not(.dark-mode) .text-slate-800,
+body:not(.dark-mode) .text-slate-700 {
+  color: var(--pal-charcoal) !important;
+}
+
+/* Header bảng */
+body:not(.dark-mode) thead tr.bg-slate-100 {
+  background-color: var(--pal-navy) !important;
+  color: var(--pal-white) !important;
+  border-color: var(--pal-navy) !important;
+}
+
+/* Viền nhấn KPI */
+.border-l-sky-500 { border-left-color: var(--pal-navy) !important; }
+.border-l-indigo-500 { border-left-color: #3b5998 !important; }
+
+/* Nút bấm chính (Tìm kiếm, So sánh, Lưu phân quyền, nút đang chọn) */
+.bg-sky-600 {
+  background-color: var(--pal-navy) !important;
+  color: var(--pal-white) !important;
+}
+.hover\:bg-sky-500:hover {
+  background-color: #1b2f58 !important;
+}
+
+/* Badge nhấn phụ & hàng nổi bật */
+body:not(.dark-mode) .bg-sky-50 {
+  background-color: var(--pal-cream) !important;
+  border-color: var(--pal-ice) !important;
+  color: var(--pal-navy) !important;
+}
+body:not(.dark-mode) .text-sky-600,
+body:not(.dark-mode) .text-sky-700 {
+  color: var(--pal-navy) !important;
+}
+
+/* Nút đóng popup & thanh cuộn */
+body:not(.dark-mode) ::-webkit-scrollbar-thumb {
+  background: var(--pal-ice);
+}
   </style>
 </head>
 <body class="text-slate-800">
