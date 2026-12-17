@@ -950,21 +950,22 @@
       const keyword = (document.getElementById("inputSearchMenu")?.value || "").trim().toLowerCase();
       const statusFilter = document.getElementById("selectFilterMenuStatus")?.value || "ALL";
 
-      const enabledCount = MENU_REGISTRY.filter(m => m.locked || menuVisibility[m.key] !== false).length;
-      if (summaryBadge) {
-        summaryBadge.textContent = `${enabledCount}/${MENU_REGISTRY.length} đang bật`;
-      }
+      const manageableMenus = MENU_REGISTRY.filter(m => !m.locked);
+const enabledCount = manageableMenus.filter(m => menuVisibility[m.key] !== false).length;
+if (summaryBadge) {
+  summaryBadge.textContent = `${enabledCount}/${manageableMenus.length} đang bật`;
+}
 
-      const filtered = MENU_REGISTRY.filter(m => {
-        const isOn = m.locked || menuVisibility[m.key] !== false;
-        if (statusFilter === "ON" && !isOn) return false;
-        if (statusFilter === "OFF" && isOn) return false;
-        if (keyword) {
-          const pool = `${m.label} ${m.key}`.toLowerCase();
-          if (!pool.includes(keyword)) return false;
-        }
-        return true;
-      });
+const filtered = manageableMenus.filter(m => {
+  const isOn = menuVisibility[m.key] !== false;
+  if (statusFilter === "ON" && !isOn) return false;
+  if (statusFilter === "OFF" && isOn) return false;
+  if (keyword) {
+    const pool = `${m.label} ${m.key}`.toLowerCase();
+    if (!pool.includes(keyword)) return false;
+  }
+  return true;
+});
 
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Không tìm thấy menu nào phù hợp</td></tr>`;
