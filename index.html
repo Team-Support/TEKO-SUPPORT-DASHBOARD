@@ -660,70 +660,66 @@
           </form>
         </div>
 
-        <!-- CẤU HÌNH BẬT / TẮT HIỂN THỊ MENU (REAL-TIME) -->
+        <!-- CẤU HÌNH BẬT / TẮT HIỂN THỊ MENU (DẠNG BẢNG ĐỘNG - DỄ MỞ RỘNG) -->
         <div class="card p-4 lg:p-5 mb-6">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
             <div class="flex items-center gap-2">
               <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold border border-sky-100">🧭</span>
               <div>
                 <h3 class="text-sm font-bold text-slate-800">Quản lý hiển thị Menu (Đồng bộ Real-Time)</h3>
-                <p class="text-[11px] text-slate-400">Bật hoặc tắt menu hiển thị trên trang live cho tất cả tài khoản. Trang chủ luôn bật mặc định.</p>
+                <p class="text-[11px] text-slate-400">Thêm menu mới chỉ cần khai báo 1 dòng trong <code>MENU_REGISTRY</code>. Trang chủ luôn bật mặc định.</p>
               </div>
             </div>
             <p id="menuConfigMsg" class="hidden text-xs rounded-lg px-3 py-1.5 font-semibold"></p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <!-- Trang chủ (Khóa mặc định) -->
-            <div class="menu-setting-row flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center gap-2.5">
-                <span class="text-lg">🏠</span>
-                <div>
-                  <div class="text-xs font-bold text-slate-700">Trang chủ</div>
-                  <div class="text-[10px] text-slate-400">Mặc định (không thể tắt)</div>
-                </div>
-              </div>
-              <label class="relative inline-flex items-center cursor-not-allowed opacity-60">
-                <input type="checkbox" checked disabled class="sr-only menu-toggle-input" />
-                <div class="menu-toggle-track w-10 h-5 bg-slate-300 rounded-full transition-colors relative">
-                  <div class="menu-toggle-thumb w-4 h-4 bg-white rounded-full shadow absolute top-0.5 left-0.5 transition-transform"></div>
-                </div>
-              </label>
+          <!-- Thanh công cụ: Tìm kiếm + Lọc trạng thái + Thao tác nhanh -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+              <input
+                id="inputSearchMenu"
+                type="text"
+                autocomplete="off"
+                placeholder="Tìm tên menu hoặc mã key..."
+                class="w-full sm:w-64 bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-500"
+              />
+              <select
+                id="selectFilterMenuStatus"
+                class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none focus:border-sky-500"
+              >
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="ON">Đang bật</option>
+                <option value="OFF">Đang ẩn</option>
+              </select>
             </div>
 
-            <!-- Báo cáo tổng hợp -->
-            <div class="menu-setting-row flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center gap-2.5">
-                <span class="text-lg">📊</span>
-                <div>
-                  <div class="text-xs font-bold text-slate-700">Báo cáo tổng hợp</div>
-                  <div id="statusMenuOverview" class="text-[10px] font-semibold text-emerald-600">Đang hiển thị</div>
-                </div>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="toggleMenuOverview" data-menu-key="overview" checked class="sr-only menu-toggle-input" />
-                <div class="menu-toggle-track w-10 h-5 bg-slate-300 rounded-full transition-colors relative">
-                  <div class="menu-toggle-thumb w-4 h-4 bg-white rounded-full shadow absolute top-0.5 left-0.5 transition-transform"></div>
-                </div>
-              </label>
+            <div class="flex items-center gap-2">
+              <span id="menuSummaryBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                3/3 đang bật
+              </span>
+              <button type="button" id="btnEnableAllMenus" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold transition">
+                Bật tất cả
+              </button>
+              <button type="button" id="btnDisableAllMenus" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-semibold transition">
+                Ẩn tất cả
+              </button>
             </div>
+          </div>
 
-            <!-- So sánh sản lượng -->
-            <div class="menu-setting-row flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center gap-2.5">
-                <span class="text-lg">⚖️</span>
-                <div>
-                  <div class="text-xs font-bold text-slate-700">So sánh sản lượng</div>
-                  <div id="statusMenuCompare" class="text-[10px] font-semibold text-emerald-600">Đang hiển thị</div>
-                </div>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="toggleMenuCompare" data-menu-key="compare" checked class="sr-only menu-toggle-input" />
-                <div class="menu-toggle-track w-10 h-5 bg-slate-300 rounded-full transition-colors relative">
-                  <div class="menu-toggle-thumb w-4 h-4 bg-white rounded-full shadow absolute top-0.5 left-0.5 transition-transform"></div>
-                </div>
-              </label>
-            </div>
+          <!-- Bảng danh sách menu với khung cuộn cố định max-h-72 -->
+          <div class="overflow-y-auto overflow-x-auto max-h-72 border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200">
+                  <th class="py-2.5 px-3.5 w-12">STT</th>
+                  <th class="py-2.5 px-3.5">Menu</th>
+                  <th class="py-2.5 px-3.5">Mã key</th>
+                  <th class="py-2.5 px-3.5 text-center">Trạng thái</th>
+                  <th class="py-2.5 px-3.5 text-right w-28">Hiển thị</th>
+                </tr>
+              </thead>
+              <tbody id="menuRegistryTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </div>
 
@@ -898,11 +894,21 @@
     let dbListenerRef = null;
     let permListenerRef = null;
     let menuConfigListenerRef = null;
+
+    // ================= ĐĂNG KÝ MENU ĐỘNG (MENU_REGISTRY) =================
+    // Sau này có thêm menu mới, chỉ cần thêm 1 dòng vào mảng này:
+    const MENU_REGISTRY = [
+      { key: "home",     label: "Trang chủ",          icon: "🏠", navId: "navHome",           locked: true },
+      { key: "overview", label: "Báo cáo tổng hợp",   icon: "📊", navId: "navReportOverview", locked: false },
+      { key: "compare",  label: "So sánh sản lượng",  icon: "⚖️", navId: "navCompareVolume",  locked: false }
+    ];
+
     let menuVisibility = {
       home: true,
       overview: true,
       compare: true
     };
+
     let activeMenu = "home";
     let compareMode = "week";
     let compareGroupMap = new Map();
@@ -936,37 +942,120 @@
       setTimeout(() => msgEl.classList.add("hidden"), 3000);
     }
 
+    function renderMenuRegistryTable() {
+      const tbody = document.getElementById("menuRegistryTableBody");
+      const summaryBadge = document.getElementById("menuSummaryBadge");
+      if (!tbody) return;
+
+      const keyword = (document.getElementById("inputSearchMenu")?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("selectFilterMenuStatus")?.value || "ALL";
+
+      const enabledCount = MENU_REGISTRY.filter(m => m.locked || menuVisibility[m.key] !== false).length;
+      if (summaryBadge) {
+        summaryBadge.textContent = `${enabledCount}/${MENU_REGISTRY.length} đang bật`;
+      }
+
+      const filtered = MENU_REGISTRY.filter(m => {
+        const isOn = m.locked || menuVisibility[m.key] !== false;
+        if (statusFilter === "ON" && !isOn) return false;
+        if (statusFilter === "OFF" && isOn) return false;
+        if (keyword) {
+          const pool = `${m.label} ${m.key}`.toLowerCase();
+          if (!pool.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Không tìm thấy menu nào phù hợp</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((m, idx) => {
+        const isOn = m.locked || menuVisibility[m.key] !== false;
+        const statusBadge = m.locked
+          ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold text-[11px]">Mặc định</span>`
+          : isOn
+            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">Đang bật</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 font-semibold text-[11px]">Đang ẩn</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3.5 text-slate-500 font-mono">${idx + 1}</td>
+            <td class="py-2.5 px-3.5 font-semibold text-slate-800">
+              <span class="mr-1.5">${m.icon}</span>${m.label}
+            </td>
+            <td class="py-2.5 px-3.5 font-mono text-slate-500">${m.key}</td>
+            <td class="py-2.5 px-3.5 text-center">${statusBadge}</td>
+            <td class="py-2.5 px-3.5 text-right">
+              <label class="relative inline-flex items-center ${m.locked ? "cursor-not-allowed opacity-60" : "cursor-pointer"}">
+                <input
+                  type="checkbox"
+                  data-menu-key="${m.key}"
+                  ${isOn ? "checked" : ""}
+                  ${m.locked ? "disabled" : ""}
+                  class="sr-only menu-toggle-input"
+                />
+                <div class="menu-toggle-track w-10 h-5 bg-slate-300 rounded-full transition-colors relative">
+                  <div class="menu-toggle-thumb w-4 h-4 bg-white rounded-full shadow absolute top-0.5 left-0.5 transition-transform"></div>
+                </div>
+              </label>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".menu-toggle-input:not(:disabled)").forEach(input => {
+        input.addEventListener("change", async () => {
+          if (currentUserRole !== "Admin") return;
+          const key = input.getAttribute("data-menu-key");
+          const nextVisibility = { ...menuVisibility, home: true, [key]: input.checked };
+          await saveMenuVisibility(nextVisibility);
+        });
+      });
+    }
+
+    async function saveMenuVisibility(nextVisibility) {
+      try {
+        await set(ref(db, "settings/menu_visibility"), nextVisibility);
+        showMenuConfigMessage("Đã cập nhật hiển thị menu trên trang live", true);
+      } catch (err) {
+        showMenuConfigMessage("Lỗi lưu cấu hình (kiểm tra Rules Firebase): " + err.message, false);
+        applyMenuVisibilityUI();
+      }
+    }
+
     function applyMenuVisibilityUI() {
-      const showOverview = menuVisibility.overview !== false;
-      const showCompare = menuVisibility.compare !== false;
+      MENU_REGISTRY.forEach(m => {
+        const isOn = m.locked || menuVisibility[m.key] !== false;
+        const navBtn = document.getElementById(m.navId);
+        if (navBtn) navBtn.classList.toggle("hidden", !isOn);
+      });
 
-      document.getElementById("navReportOverview").classList.toggle("hidden", !showOverview);
-      document.getElementById("navCompareVolume").classList.toggle("hidden", !showCompare);
+      renderMenuRegistryTable();
 
-      const toggleOverview = document.getElementById("toggleMenuOverview");
-      const toggleCompare = document.getElementById("toggleMenuCompare");
-      const statusOverview = document.getElementById("statusMenuOverview");
-      const statusCompare = document.getElementById("statusMenuCompare");
-
-      if (toggleOverview) toggleOverview.checked = showOverview;
-      if (toggleCompare) toggleCompare.checked = showCompare;
-      if (statusOverview) {
-        statusOverview.textContent = showOverview ? "Đang hiển thị" : "Đang ẩn";
-        statusOverview.className = showOverview
-          ? "text-[10px] font-semibold text-emerald-600"
-          : "text-[10px] font-semibold text-rose-500";
-      }
-      if (statusCompare) {
-        statusCompare.textContent = showCompare ? "Đang hiển thị" : "Đang ẩn";
-        statusCompare.className = showCompare
-          ? "text-[10px] font-semibold text-emerald-600"
-          : "text-[10px] font-semibold text-rose-500";
-      }
-
-      if ((activeMenu === "overview" && !showOverview) || (activeMenu === "compare" && !showCompare)) {
+      const currentCfg = MENU_REGISTRY.find(m => m.key === activeMenu);
+      if (currentCfg && !currentCfg.locked && menuVisibility[currentCfg.key] === false) {
         switchMainMenu("home");
       }
     }
+
+    document.getElementById("inputSearchMenu")?.addEventListener("input", renderMenuRegistryTable);
+    document.getElementById("selectFilterMenuStatus")?.addEventListener("change", renderMenuRegistryTable);
+
+    document.getElementById("btnEnableAllMenus")?.addEventListener("click", async () => {
+      if (currentUserRole !== "Admin") return;
+      const next = { ...menuVisibility };
+      MENU_REGISTRY.forEach(m => { next[m.key] = true; });
+      await saveMenuVisibility(next);
+    });
+
+    document.getElementById("btnDisableAllMenus")?.addEventListener("click", async () => {
+      if (currentUserRole !== "Admin") return;
+      const next = { ...menuVisibility };
+      MENU_REGISTRY.forEach(m => { next[m.key] = Boolean(m.locked); });
+      await saveMenuVisibility(next);
+    });
 
     function applyRolePermissionsUI() {
       const isAdmin = currentUserRole === "Admin";
@@ -994,9 +1083,9 @@
 
     function switchMainMenu(menu) {
       const isAdmin = currentUserRole === "Admin";
-      const validMenus = ["home"];
-      if (menuVisibility.overview !== false) validMenus.push("overview");
-      if (menuVisibility.compare !== false) validMenus.push("compare");
+      const validMenus = MENU_REGISTRY
+        .filter(m => m.locked || menuVisibility[m.key] !== false)
+        .map(m => m.key);
       if (isAdmin) validMenus.push("accounts");
 
       const targetMenu = validMenus.includes(menu) ? menu : "home";
@@ -1289,11 +1378,11 @@
         menuConfigListenerRef = ref(db, "settings/menu_visibility");
         onValue(menuConfigListenerRef, (snapshot) => {
           const val = snapshot.val() || {};
-          menuVisibility = {
-            home: true,
-            overview: val.overview !== false,
-            compare: val.compare !== false
-          };
+          const next = { home: true };
+          MENU_REGISTRY.forEach(m => {
+            next[m.key] = m.locked ? true : val[m.key] !== false;
+          });
+          menuVisibility = next;
           applyMenuVisibilityUI();
         }, (err) => {
           console.warn("Menu visibility listener warning:", err);
@@ -2345,28 +2434,6 @@
       });
       populateCompareScopeFilters();
       populateComparisonOptions(true);
-    });
-
-    // SỰ KIỆN BẬT / TẮT HIỂN THỊ MENU REAL-TIME (ADMIN)
-    ["toggleMenuOverview", "toggleMenuCompare"].forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("change", async () => {
-        if (currentUserRole !== "Admin") return;
-        const nextOverview = document.getElementById("toggleMenuOverview").checked;
-        const nextCompare = document.getElementById("toggleMenuCompare").checked;
-        try {
-          await set(ref(db, "settings/menu_visibility"), {
-            home: true,
-            overview: nextOverview,
-            compare: nextCompare
-          });
-          showMenuConfigMessage("Đã cập nhật hiển thị menu trên trang live", true);
-        } catch (err) {
-          showMenuConfigMessage("Lỗi lưu cấu hình (kiểm tra Rules Firebase): " + err.message, false);
-          applyMenuVisibilityUI();
-        }
-      });
     });
 
     document.getElementById("accountForm").addEventListener("submit", async (e) => {
