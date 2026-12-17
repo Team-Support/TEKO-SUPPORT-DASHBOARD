@@ -1243,7 +1243,7 @@
       let text = "Tất cả các năm (Xem theo Năm)";
       if (year && year !== "ALL") {
         if (month === "ALL") {
-          text = `Năm ${year} (Xem theo Tháng)`;
+          text = `Năm ${year} (Xem năm ${year})`;
         } else if (week === "ALL") {
           text = `Tháng ${month}/${year} (Xem theo Tháng)`;
         } else {
@@ -1333,11 +1333,22 @@
         btn.classList.toggle("shadow-sm", isActive);
         btn.classList.toggle("text-slate-600", !isActive);
       });
+      const { year, month, week } = appliedFilters;
       const titleMap = {
-        day: "Xu hướng Sản lượng Ticket & Ca trễ theo Ngày",
-        week: "Xu hướng Sản lượng Ticket & Ca trễ theo Tuần",
-        month: "Xu hướng Sản lượng Ticket & Ca trễ theo Tháng",
-        year: "Xu hướng Sản lượng Ticket & Ca trễ theo Năm"
+        day: (year !== "ALL" && month !== "ALL" && week !== "ALL")
+          ? `Xu hướng Sản lượng Ticket & Ca trễ theo Ngày (Tuần ${week} - T${month}/${year})`
+          : "Xu hướng Sản lượng Ticket & Ca trễ theo Ngày",
+        week: (year !== "ALL" && month !== "ALL" && week !== "ALL")
+          ? `Xu hướng Sản lượng Ticket & Ca trễ Tuần ${week} - T${month}/${year}`
+          : "Xu hướng Sản lượng Ticket & Ca trễ theo Tuần",
+        month: (year !== "ALL" && month !== "ALL")
+          ? `Xu hướng Sản lượng Ticket & Ca trễ Tháng ${month}/${year}`
+          : (year !== "ALL"
+            ? `Xu hướng Sản lượng Ticket & Ca trễ năm ${year}`
+            : "Xu hướng Sản lượng Ticket & Ca trễ theo Tháng"),
+        year: (year !== "ALL")
+          ? `Xu hướng Sản lượng Ticket & Ca trễ năm ${year}`
+          : "Xu hướng Sản lượng Ticket & Ca trễ theo Năm"
       };
       const titleEl = document.getElementById("trendChartTitle");
       if (titleEl) titleEl.textContent = titleMap[gran] || titleMap.year;
@@ -2477,7 +2488,7 @@
       if (nextFilters.year === "ALL") {
         setTrendGranularityUI("year");
       } else if (nextFilters.month === "ALL") {
-        setTrendGranularityUI("month");
+        setTrendGranularityUI("year");
       } else if (nextFilters.week === "ALL") {
         setTrendGranularityUI("month");
       } else {
