@@ -510,18 +510,12 @@
           <div class="card p-5 lg:col-span-7">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h3 id="trendChartTitle" class="font-bold text-slate-700 text-sm">Xu hướng Sản lượng Ticket &amp; Ca trễ theo Năm</h3>
-              <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
-                <button type="button" data-trend-gran="day" class="btn-trend-gran px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-800 transition">
-                  Ngày
-                </button>
-                <button type="button" data-trend-gran="week" class="btn-trend-gran px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-800 transition">
+              <div id="trendGranToggleGroup" class="hidden inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                <button type="button" data-trend-gran="week" class="btn-trend-gran px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white shadow-sm transition">
                   Tuần
                 </button>
-                <button type="button" data-trend-gran="month" class="btn-trend-gran px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-800 transition">
-                  Tháng
-                </button>
-                <button type="button" data-trend-gran="year" class="btn-trend-gran px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white shadow-sm transition">
-                  Năm
+                <button type="button" data-trend-gran="day" class="btn-trend-gran px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-800 transition">
+                  Ngày
                 </button>
               </div>
             </div>
@@ -1253,7 +1247,7 @@
         } else if (week === "ALL") {
           text = `Tháng ${month}/${year} (Xem theo Tuần)`;
         } else {
-          text = `Tuần ${week} - Tháng ${month}/${year} (Xem theo Ngày)`;
+          text = `Tuần ${week} - Tháng ${month}/${year} (Xem Tuần / Ngày)`;
         }
       }
       hintEl.innerHTML = `Mức hiện tại: <strong class="text-sky-700">${text}</strong>`;
@@ -1327,6 +1321,11 @@
 
     function setTrendGranularityUI(gran) {
       trendGranularity = gran;
+      const toggleGroup = document.getElementById("trendGranToggleGroup");
+      const isWeekFiltered = appliedFilters.year !== "ALL" && appliedFilters.month !== "ALL" && appliedFilters.week !== "ALL";
+      if (toggleGroup) {
+        toggleGroup.classList.toggle("hidden", !isWeekFiltered);
+      }
       document.querySelectorAll(".btn-trend-gran").forEach(btn => {
         const isActive = btn.getAttribute("data-trend-gran") === gran;
         btn.classList.toggle("bg-sky-600", isActive);
@@ -2477,7 +2476,7 @@
       } else if (nextFilters.week === "ALL") {
         setTrendGranularityUI("week");
       } else {
-        setTrendGranularityUI("day");
+        setTrendGranularityUI("week");
       }
 
       renderDashboard();
