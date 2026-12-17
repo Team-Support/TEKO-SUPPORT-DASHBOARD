@@ -70,17 +70,13 @@
     }
     body.dark-mode #btnResetFilter,
     body.dark-mode #btnResetCompare,
-    body.dark-mode .btn-edit-acc,
-    body.dark-mode #btnCloseTicketModalFooter,
-    body.dark-mode #btnCopyTicketId {
+    body.dark-mode .btn-edit-acc {
       background-color: #334155 !important;
       color: #e2e8f0 !important;
     }
     body.dark-mode #btnResetFilter:hover,
     body.dark-mode #btnResetCompare:hover,
-    body.dark-mode .btn-edit-acc:hover,
-    body.dark-mode #btnCloseTicketModalFooter:hover,
-    body.dark-mode #btnCopyTicketId:hover {
+    body.dark-mode .btn-edit-acc:hover {
       background-color: #475569 !important;
     }
     body.dark-mode .inline-flex.rounded-lg.bg-slate-100 {
@@ -95,21 +91,19 @@
     body.dark-mode #btnLogout:hover {
       background-color: rgba(225, 29, 72, 0.28) !important;
     }
-    body.dark-mode #ticketModalPanel {
+    body.dark-mode #ticketDetailModal .modal-panel {
       background-color: #1e293b !important;
       border-color: #334155 !important;
+      color: #f1f5f9 !important;
     }
-    body.dark-mode #ticketModalHeader,
-    body.dark-mode #ticketModalFooter {
+    body.dark-mode #ticketDetailModal .modal-header,
+    body.dark-mode #ticketDetailModal .modal-footer {
+      border-color: #334155 !important;
+      background-color: #0f172a !important;
+    }
+    body.dark-mode #ticketDetailModal .detail-box {
       background-color: #0f172a !important;
       border-color: #334155 !important;
-    }
-    body.dark-mode .ticket-detail-box {
-      background-color: #0f172a !important;
-      border-color: #334155 !important;
-    }
-    body.dark-mode .btn-open-ticket {
-      color: #38bdf8 !important;
     }
     body.dark-mode ::-webkit-scrollbar-thumb { background: #475569; }
   </style>
@@ -260,11 +254,9 @@
             aria-label="Chuyển giao diện Sáng / Tối"
             class="inline-flex items-center justify-center w-10 h-10 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg shadow-sm transition"
           >
-            <!-- Icon Mặt trăng (hiện khi đang ở chế độ Sáng) -->
             <svg id="iconMoon" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
             </svg>
-            <!-- Icon Mặt trời (hiện khi đang ở chế độ Tối) -->
             <svg id="iconSun" class="w-5 h-5 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="5" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
@@ -287,16 +279,14 @@
         </div>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 0: TRANG CHỦ (CHỈ HIỆN DÒNG CHỮ CHÚC CĂN GIỮA)        -->
-      <!-- ========================================================= -->
+      <!-- VIEW 0: TRANG CHỦ -->
       <div id="viewHome" class="flex-1 flex items-center justify-center min-h-[65vh] animate-fade-in">
         <p class="text-2xl sm:text-3xl font-bold text-slate-700 text-center tracking-wide px-4">
           Chúc bạn một ngày làm việc vui vẻ
         </p>
       </div>
 
-      <!-- Header Banner (ẨN Ở TRANG CHỦ, HIỆN Ở CÁC MENU CÒN LẠI) -->
+      <!-- Header Banner -->
       <div id="mainBanner" class="hidden bg-gradient-to-r from-sky-700 to-cyan-600 rounded-xl p-5 text-white shadow-sm mb-5 flex-shrink-0">
         <h2 id="mainBannerTitle" class="text-xl font-bold">TEKO SUPPORT DASHBOARD — BÁO CÁO TỔNG HỢP</h2>
         <div class="text-[11px] font-semibold uppercase tracking-widest text-sky-200 mt-1">
@@ -305,11 +295,9 @@
         <p id="mainBannerDesc" class="text-sky-100 text-sm mt-1">Dashboard quản trị hiệu suất, chất lượng dịch vụ và hoạt động vận hành của Team Support.</p>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 1: BÁO CÁO TỔNG HỢP (BỘ LỌC NẰM TRỰC TIẾP BÊN TRONG) -->
-      <!-- ========================================================= -->
+      <!-- VIEW 1: BÁO CÁO TỔNG HỢP -->
       <div id="viewOverview" class="hidden animate-fade-in">
-        <!-- BỘ LỌC DỮ LIỆU NẰM TRONG TRANG BÁO CÁO TỔNG HỢP -->
+        <!-- BỘ LỌC DỮ LIỆU -->
         <div class="card p-4 lg:p-5 mb-6">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
             <div class="flex items-center gap-2">
@@ -436,7 +424,7 @@
           </div>
         </div>
 
-        <!-- HÀNG 2: BIỂU ĐỒ XU HƯỚNG (COMBO CHART + LÙI 1 CẤP) & NHÂN SỰ -->
+        <!-- HÀNG 2: BIỂU ĐỒ XU HƯỚNG (COMBO CHART) & NHÂN SỰ -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
           <div class="card p-5 lg:col-span-7">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -480,10 +468,7 @@
         <!-- HÀNG 4: BẢNG TICKET CẦN CHÚ Ý -->
         <div class="card p-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <div>
-              <h3 class="font-bold text-slate-700 text-sm">Danh sách Ticket Cần Ưu Tiên (Trễ SLA hoặc Đang mở)</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">Bấm trực tiếp vào mã ticket (<span class="font-mono text-sky-600 font-semibold">#ID</span>) để xem chi tiết toàn bộ thông tin</p>
-            </div>
+            <h3 class="font-bold text-slate-700 text-sm">Danh sách Ticket Cần Ưu Tiên (Trễ SLA hoặc Đang mở)</h3>
             <span id="alertTableBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">
               0 ticket cần chú ý
             </span>
@@ -509,11 +494,8 @@
         </div>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 2: SO SÁNH SẢN LƯỢNG (BỘ LỌC NẰM TRỰC TIẾP BÊN TRONG)-->
-      <!-- ========================================================= -->
+      <!-- VIEW 2: SO SÁNH SẢN LƯỢNG -->
       <div id="viewCompare" class="hidden animate-fade-in">
-        <!-- BỘ LỌC SO SÁNH SẢN LƯỢNG NẰM TRONG TRANG SO SÁNH -->
         <div class="card p-4 lg:p-5 mb-6">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
             <div class="flex items-center gap-2">
@@ -595,7 +577,6 @@
           </form>
         </div>
 
-        <!-- KẾT QUẢ BIỂU ĐỒ & BẢNG SO SÁNH -->
         <div class="card p-5 mb-6">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
             <h3 class="font-bold text-slate-800 text-base">Kết quả đối chiếu Sản lượng &amp; Hiệu suất SLA</h3>
@@ -629,11 +610,8 @@
         </div>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- VIEW 3: QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN (CHỈ ADMIN THẤY)   -->
-      <!-- ========================================================= -->
+      <!-- VIEW 3: QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN -->
       <div id="viewAccounts" class="hidden animate-fade-in">
-        <!-- FORM THÊM / CẬP NHẬT PHÂN QUYỀN TÀI KHOẢN -->
         <div class="card p-4 lg:p-5 mb-6">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
             <div class="flex items-center gap-2">
@@ -673,7 +651,6 @@
           </form>
         </div>
 
-        <!-- BẢNG DANH SÁCH TÀI KHOẢN ĐÃ PHÂN QUYỀN -->
         <div class="card p-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
@@ -707,43 +684,30 @@
     </main>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL POPUP XEM CHI TIẾT TOÀN BỘ THÔNG TIN TICKET         -->
-  <!-- ========================================================= -->
-  <div id="ticketDetailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-4 animate-fade-in">
-    <div id="ticketModalPanel" class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
-      <!-- Header Modal -->
-      <div id="ticketModalHeader" class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base font-bold flex-shrink-0">🎫</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 id="modalTicketIdTitle" class="text-base font-bold font-mono text-slate-800">#--</h3>
-              <span id="modalTicketSlaBadge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700">Pass</span>
-              <span id="modalTicketStatusBadge" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Đang mở</span>
-            </div>
-            <p id="modalTicketSubTitle" class="text-xs text-slate-500 mt-0.5 truncate">Chi tiết thông tin xử lý ticket</p>
+  <!-- POPUP XEM CHI TIẾT TICKET -->
+  <div id="ticketDetailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-[1px] p-4 animate-fade-in">
+    <div class="modal-panel bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-header flex items-center justify-between px-5 py-4 bg-slate-50 border-b border-slate-200">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm font-bold">🎫</span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              Chi tiết Ticket <span id="modalTicketId" class="font-mono text-sky-600">#--</span>
+            </h3>
+            <p id="modalTicketSub" class="text-[11px] text-slate-500 mt-0.5">--</p>
           </div>
         </div>
-
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <button id="btnCopyTicketId" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
-            📋 Copy ID
-          </button>
-          <button id="btnCloseTicketModal" type="button" aria-label="Đóng" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center text-lg font-bold transition">
-            ✕
-          </button>
-        </div>
+        <button id="btnCloseTicketModal" type="button" aria-label="Đóng" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 flex items-center justify-center text-lg font-bold transition">
+          ×
+        </button>
       </div>
 
-      <!-- Body Modal -->
-      <div id="ticketModalBody" class="p-5 overflow-y-auto space-y-4 text-xs">
-        <!-- Nội dung chi tiết được render động -->
+      <div class="p-5 overflow-y-auto">
+        <div id="modalTicketGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
       </div>
 
-      <!-- Footer Modal -->
-      <div id="ticketModalFooter" class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
-        <button id="btnCloseTicketModalFooter" type="button" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-semibold text-slate-700 transition">
+      <div class="modal-footer flex items-center justify-end gap-2 px-5 py-3 bg-slate-50 border-t border-slate-200">
+        <button id="btnCloseTicketModalFooter" type="button" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
           Đóng
         </button>
       </div>
@@ -849,21 +813,19 @@
     });
 
     let allReportsByYear = {};
-    let permissionsMap = {}; // { [emailKey]: { email, role: "Admin"|"Viewer", note, updated_at } }
+    let permissionsMap = {};
     let currentUserEmail = "";
-    let currentUserRole = "Viewer"; // "Admin" | "Viewer"
+    let currentUserRole = "Viewer";
     let currentFilteredRecords = [];
-    let currentDisplayedAlerts = [];
-    let activeModalTicketId = "";
     let charts = {};
     let isFirstLoad = true;
     let dbListenerRef = null;
     let permListenerRef = null;
-    let activeMenu = "home"; // "home" | "overview" | "compare" | "accounts"
-    let compareMode = "week"; // "week" | "month" | "year"
+    let activeMenu = "home";
+    let compareMode = "week";
     let compareGroupMap = new Map();
     let appliedFilters = getDefaultFilters();
-    let trendGranularity = "day"; // "day" | "week" | "month"
+    let trendGranularity = "day";
 
     applyTheme(isDarkMode);
 
@@ -890,13 +852,9 @@
         ? "px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200"
         : "px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600";
 
-      // Khung Trạng thái Live Real-Time trên Sidebar
       document.getElementById("adminConnectionCard").classList.toggle("hidden", !isAdmin);
-
-      // Menu Quản lý tài khoản trên Sidebar
       document.getElementById("navAccounts").classList.toggle("hidden", !isAdmin);
 
-      // Nút Export Excel ở màn Báo cáo tổng hợp
       const exportBtn = document.getElementById("btnExportExcel");
       if (isAdmin && activeMenu === "overview") {
         exportBtn.classList.remove("hidden");
@@ -904,7 +862,6 @@
         exportBtn.classList.add("hidden");
       }
 
-      // Nếu không phải Admin mà đang đứng ở tab Quản lý tài khoản -> đẩy về Trang chủ
       if (!isAdmin && activeMenu === "accounts") {
         switchMainMenu("home");
       }
@@ -1144,7 +1101,6 @@
         const matchDomain = ALLOWED_DOMAINS.some(d => emailLower.endsWith(d.toLowerCase()));
         const isRootAdmin = emailLower === ROOT_ADMIN_EMAIL.toLowerCase();
 
-        // Đọc danh sách phân quyền từ Firebase trước khi kiểm tra để hỗ trợ cả email ngoài domain (VD: Gmail)
         try {
           const permSnap = await get(ref(db, "permissions"));
           permissionsMap = permSnap.val() || {};
@@ -1198,13 +1154,11 @@
     }, 60 * 1000);
 
     function startRealtimeListeners() {
-      // 1. Lắng nghe phân quyền tài khoản
       if (!permListenerRef) {
         permListenerRef = ref(db, "permissions");
         onValue(permListenerRef, async (snapshot) => {
           permissionsMap = snapshot.val() || {};
 
-          // Nếu tài khoản ngoài domain bị Admin thu hồi quyền ngay trong phiên làm việc -> tự động đăng xuất
           if (currentUserEmail) {
             const matchDomain = ALLOWED_DOMAINS.some(d => currentUserEmail.endsWith(d.toLowerCase()));
             const isRootAdmin = currentUserEmail === ROOT_ADMIN_EMAIL.toLowerCase();
@@ -1225,7 +1179,6 @@
         });
       }
 
-      // 2. Lắng nghe dữ liệu báo cáo
       if (!dbListenerRef) {
         dbListenerRef = ref(db, "reports");
         onValue(dbListenerRef, (snapshot) => {
@@ -1287,7 +1240,6 @@
       }
     }
 
-    // BẮT BUỘC CHỌN NĂM & THÁNG RỒI MỚI NẠP DỮ LIỆU TUẦN
     function populateWeekOptions(forceDefault = false) {
       const selectedYear = document.getElementById("filterYear").value;
       const selectedMonth = document.getElementById("filterMonth").value;
@@ -1398,7 +1350,6 @@
 
       if (!year) {
         currentFilteredRecords = [];
-        currentDisplayedAlerts = [];
         document.getElementById("lastUpdated").textContent = "--:--:--";
         document.getElementById("kpiTotal").textContent = "0";
         document.getElementById("kpiClosed").textContent = "0";
@@ -1473,7 +1424,6 @@
       updateAlertTable(filtered);
     }
 
-    // BIỂU ĐỒ KẾT HỢP CỘT + ĐƯỜNG (COMBO CHART) TỰ ĐỘNG LÙI 1 CẤP THEO BỘ LỌC
     function updateTrendComboChart(data) {
       const map = new Map();
 
@@ -1663,7 +1613,6 @@
       });
     }
 
-    // NẠP DANH SÁCH KỲ (TUẦN / THÁNG / NĂM) VÀO 2 Ô CHỌN KỲ A & KỲ B
     function populateComparisonOptions(resetSelection = false) {
       const selA = document.getElementById("selectCompareA");
       const selB = document.getElementById("selectCompareB");
@@ -1761,7 +1710,6 @@
       renderComparisonResult();
     }
 
-    // VẼ BIỂU ĐỒ & BẢNG SO SÁNH GIỮA KỲ A VÀ KỲ B ĐÃ CHỌN
     function renderComparisonResult() {
       const selA = document.getElementById("selectCompareA").value;
       const selB = document.getElementById("selectCompareB").value;
@@ -1838,44 +1786,12 @@
       };
 
       const rows = [
-        {
-          name: "Tổng Ticket Nhận",
-          a: mA.total.toLocaleString("vi-VN"),
-          b: mB.total.toLocaleString("vi-VN"),
-          diff: formatDiff(mA.total, mB.total, "", false),
-          bold: true
-        },
-        {
-          name: "Đã Đóng",
-          a: mA.closed.toLocaleString("vi-VN"),
-          b: mB.closed.toLocaleString("vi-VN"),
-          diff: formatDiff(mA.closed, mB.closed, "", false)
-        },
-        {
-          name: "Đang Mở / Tồn",
-          a: mA.open.toLocaleString("vi-VN"),
-          b: mB.open.toLocaleString("vi-VN"),
-          diff: formatDiff(mA.open, mB.open, "", true)
-        },
-        {
-          name: "Trễ Hạn SLA (Fail)",
-          a: mA.late.toLocaleString("vi-VN"),
-          b: mB.late.toLocaleString("vi-VN"),
-          diff: formatDiff(mA.late, mB.late, "", true)
-        },
-        {
-          name: "TB Thời Gian Xử Lý",
-          a: `${mA.avgHours.toFixed(1)} giờ`,
-          b: `${mB.avgHours.toFixed(1)} giờ`,
-          diff: formatDiff(mA.avgHours, mB.avgHours, " giờ", true)
-        },
-        {
-          name: "Tỷ Lệ Đạt SLA (Pass)",
-          a: `${mA.slaRate.toFixed(1)}%`,
-          b: `${mB.slaRate.toFixed(1)}%`,
-          diff: formatDiff(mA.slaRate, mB.slaRate, "%", false),
-          bold: true
-        }
+        { name: "Tổng Ticket Nhận", a: mA.total.toLocaleString("vi-VN"), b: mB.total.toLocaleString("vi-VN"), diff: formatDiff(mA.total, mB.total, "", false), bold: true },
+        { name: "Đã Đóng", a: mA.closed.toLocaleString("vi-VN"), b: mB.closed.toLocaleString("vi-VN"), diff: formatDiff(mA.closed, mB.closed, "", false) },
+        { name: "Đang Mở / Tồn", a: mA.open.toLocaleString("vi-VN"), b: mB.open.toLocaleString("vi-VN"), diff: formatDiff(mA.open, mB.open, "", true) },
+        { name: "Trễ Hạn SLA (Fail)", a: mA.late.toLocaleString("vi-VN"), b: mB.late.toLocaleString("vi-VN"), diff: formatDiff(mA.late, mB.late, "", true) },
+        { name: "TB Thời Gian Xử Lý", a: `${mA.avgHours.toFixed(1)} giờ`, b: `${mB.avgHours.toFixed(1)} giờ`, diff: formatDiff(mA.avgHours, mB.avgHours, " giờ", true) },
+        { name: "Tỷ Lệ Đạt SLA (Pass)", a: `${mA.slaRate.toFixed(1)}%`, b: `${mB.slaRate.toFixed(1)}%`, diff: formatDiff(mA.slaRate, mB.slaRate, "%", false), bold: true }
       ];
 
       tbody.innerHTML = rows.map(row => `
@@ -1888,7 +1804,6 @@
       `).join("");
     }
 
-    // HIỂN THỊ BẢNG QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN
     function renderAccountsTable() {
       const tbody = document.getElementById("accountTableBody");
       const badge = document.getElementById("accountCountBadge");
@@ -1899,14 +1814,7 @@
         .sort((a, b) => (a.email || "").localeCompare(b.email || ""));
 
       const allRows = [
-        {
-          key: "root",
-          email: ROOT_ADMIN_EMAIL,
-          note: "Tài khoản Admin mặc định",
-          role: "Admin",
-          updated_at: "Mặc định hệ thống",
-          isRoot: true
-        },
+        { key: "root", email: ROOT_ADMIN_EMAIL, note: "Tài khoản Admin mặc định", role: "Admin", updated_at: "Mặc định hệ thống", isRoot: true },
         ...entries.map(e => ({ ...e, isRoot: false }))
       ];
 
@@ -2006,176 +1914,105 @@
       });
     }
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function openTicketDetailModal(ticket) {
-      if (!ticket) return;
-      activeModalTicketId = String(ticket.id || "");
-
+    // ================= POPUP CHI TIẾT TICKET =================
+    function openTicketDetailModal(record) {
+      if (!record) return;
       const modal = document.getElementById("ticketDetailModal");
-      const titleEl = document.getElementById("modalTicketIdTitle");
-      const subTitleEl = document.getElementById("modalTicketSubTitle");
-      const slaBadgeEl = document.getElementById("modalTicketSlaBadge");
-      const statusBadgeEl = document.getElementById("modalTicketStatusBadge");
-      const bodyEl = document.getElementById("ticketModalBody");
+      document.getElementById("modalTicketId").textContent = `#${record.id || "--"}`;
+      document.getElementById("modalTicketSub").textContent = `${record.domain || "Không rõ Domain"} • ${record.team || "Không rõ Team"}`;
 
-      const isFail = ticket.sla_status === "Fail";
-      const isClosed = String(ticket.status || "").toLowerCase().includes("đã đóng");
+      const slaBadge = record.sla_status === "Fail"
+        ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">Fail (Trễ SLA)</span>`
+        : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Pass (Đạt SLA)</span>`;
 
-      const processingDays = ticket.processing_days !== undefined && ticket.processing_days !== ""
-        ? Number(ticket.processing_days)
-        : Math.max(1, Math.ceil((Number(ticket.duration_hours) || 0) / 24));
-      const teamName = String(ticket.team || "").toLowerCase();
-      const slaLimitDays = teamName.includes("code") ? 4 : 1;
-      const overdueDays = Math.max(0, processingDays - slaLimitDays);
+      const processingDays = record.processing_days !== undefined && record.processing_days !== ""
+        ? `${record.processing_days} ngày`
+        : `${Math.max(1, Math.ceil((Number(record.duration_hours) || 0) / 24))} ngày`;
 
-      titleEl.textContent = `#${ticket.id || "--"}`;
-      subTitleEl.textContent = `${ticket.domain || "Không rõ Domain"} • ${ticket.assignee || "Chưa phân công"}`;
+      const fields = [
+        { label: "Thời điểm tạo", value: record.created_at || "--" },
+        { label: "Ngày tạo (Date)", value: record.date || "--" },
+        { label: "Trạng thái", value: record.status || "--" },
+        { label: "Đánh giá SLA", value: slaBadge, isHtml: true },
+        { label: "Domain", value: record.domain || "--" },
+        { label: "Kênh tiếp nhận", value: record.channel || "--" },
+        { label: "Team xử lý", value: record.team || "--" },
+        { label: "Người xử lý", value: record.assignee || "--" },
+        { label: "Độ ưu tiên", value: record.priority || "--" },
+        { label: "Hạn xử lý (SLA)", value: record.due_at || "--" },
+        { label: "Nhóm loại yêu cầu", value: record.req_group || "--" },
+        { label: "Loại yêu cầu", value: record.req_type || "--" },
+        { label: "Ngày triển khai", value: record.deployed_at || "--" },
+        { label: "Tổng thời gian xử lý", value: record.duration_str || "--" },
+        { label: "Số ngày xử lý", value: processingDays },
+        { label: "Tháng / Tuần", value: `Tháng ${record.month || "--"} / Tuần ${getIsoWeekInfo(record).key || "--"}` }
+      ];
 
-      slaBadgeEl.textContent = isFail ? "Fail (Trễ SLA)" : "Pass (Đạt SLA)";
-      slaBadgeEl.className = isFail
-        ? "px-2 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-700"
-        : "px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700";
-
-      statusBadgeEl.textContent = ticket.status || "Không rõ";
-      statusBadgeEl.className = isClosed
-        ? "px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-200 text-slate-700"
-        : "px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-100 text-amber-800";
-
-      const renderField = (label, val, mono = false) => `
-        <div class="ticket-detail-box bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">${escapeHtml(label)}</div>
-          <div class="mt-1 text-xs font-semibold text-slate-800 ${mono ? "font-mono" : ""} break-words">${escapeHtml(val || "—")}</div>
+      const grid = document.getElementById("modalTicketGrid");
+      grid.innerHTML = fields.map(f => `
+        <div class="detail-box bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">${f.label}</div>
+          <div class="mt-1 font-semibold text-slate-800 break-words">${f.isHtml ? f.value : String(f.value)}</div>
         </div>
-      `;
-
-      const weekInfo = getIsoWeekInfo(ticket);
-      const monthWeekStr = [
-        ticket.month ? `Tháng ${ticket.month}` : "",
-        weekInfo.label || ""
-      ].filter(Boolean).join(" • ") || "—";
-
-      bodyEl.innerHTML = `
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-600 mb-2">1. Thông tin chung &amp; Phụ trách</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            ${renderField("Domain Support", ticket.domain)}
-            ${renderField("Kênh tiếp nhận", ticket.channel)}
-            ${renderField("Team xử lý", ticket.team)}
-            ${renderField("Người xử lý", ticket.assignee)}
-            ${renderField("Độ ưu tiên", ticket.priority)}
-            ${renderField("Kỳ báo cáo", monthWeekStr)}
-          </div>
-        </div>
-
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-600 mb-2">2. Phân loại yêu cầu</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            ${renderField("Nhóm loại yêu cầu", ticket.req_group)}
-            ${renderField("Loại yêu cầu chi tiết", ticket.req_type)}
-          </div>
-        </div>
-
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-600 mb-2">3. Mốc thời gian &amp; Cam kết SLA</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            ${renderField("Thời điểm tạo", ticket.created_at, true)}
-            ${renderField("Ngày tạo", ticket.date, true)}
-            ${renderField("Hạn xử lý (SLA)", ticket.due_at, true)}
-            ${renderField("Ngày triển khai / Đóng", ticket.deployed_at, true)}
-            ${renderField("Tổng thời gian xử lý", ticket.duration_str || (ticket.duration_hours ? `${ticket.duration_hours} giờ` : "—"), true)}
-            ${renderField("Số ngày XL / Trễ hẹn", `${processingDays} ngày (Trễ: ${overdueDays} ngày)`, true)}
-          </div>
-        </div>
-      `;
+      `).join("");
 
       modal.classList.remove("hidden");
     }
 
     function closeTicketDetailModal() {
       document.getElementById("ticketDetailModal").classList.add("hidden");
-      activeModalTicketId = "";
     }
+
+    document.getElementById("btnCloseTicketModal").addEventListener("click", closeTicketDetailModal);
+    document.getElementById("btnCloseTicketModalFooter").addEventListener("click", closeTicketDetailModal);
+    document.getElementById("ticketDetailModal").addEventListener("click", (e) => {
+      if (e.target.id === "ticketDetailModal") closeTicketDetailModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeTicketDetailModal();
+    });
 
     function updateAlertTable(data) {
       const alerts = data.filter(r => r.sla_status === "Fail" || !String(r.status || "").toLowerCase().includes("đã đóng"));
-      currentDisplayedAlerts = alerts.slice(0, 30);
       document.getElementById("alertTableBadge").textContent = `${alerts.length} ticket cần chú ý`;
       const tbody = document.getElementById("alertTableBody");
       if (alerts.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-emerald-600 font-medium">Tuyệt vời! Không có ticket nào trễ SLA hoặc đang tồn đọng theo bộ lọc này.</td></tr>`;
         return;
       }
-      tbody.innerHTML = currentDisplayedAlerts.map((r, idx) => {
+
+      const displayedAlerts = alerts.slice(0, 30);
+      tbody.innerHTML = displayedAlerts.map((r, idx) => {
         const slaBadge = r.sla_status === "Fail"
           ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">Fail</span>`
           : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Pass</span>`;
         const statusBadge = String(r.status || "").toLowerCase().includes("đã đóng")
-          ? `<span class="text-slate-600">${escapeHtml(r.status)}</span>`
-          : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">${escapeHtml(r.status)}</span>`;
+          ? `<span class="text-slate-600">${r.status}</span>`
+          : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">${r.status}</span>`;
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3">
-              <button
-                type="button"
-                data-alert-index="${idx}"
-                title="Bấm để xem chi tiết ticket #${escapeHtml(r.id)}"
-                class="btn-open-ticket font-mono font-bold text-sky-600 hover:text-sky-500 hover:underline focus:outline-none cursor-pointer"
-              >#${escapeHtml(r.id)}</button>
+              <button type="button" data-alert-idx="${idx}" class="btn-open-ticket font-mono font-semibold text-sky-600 hover:text-sky-800 hover:underline transition">
+                #${r.id}
+              </button>
             </td>
-            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(r.created_at)}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.domain)}</td>
-            <td class="py-2.5 px-3 font-medium">${escapeHtml(r.assignee)}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.priority)}</td>
+            <td class="py-2.5 px-3 text-slate-600">${r.created_at}</td>
+            <td class="py-2.5 px-3">${r.domain}</td>
+            <td class="py-2.5 px-3 font-medium">${r.assignee}</td>
+            <td class="py-2.5 px-3">${r.priority}</td>
             <td class="py-2.5 px-3">${statusBadge}</td>
-            <td class="py-2.5 px-3 font-mono">${escapeHtml(r.duration_str || "--")}</td>
+            <td class="py-2.5 px-3 font-mono">${r.duration_str || "--"}</td>
             <td class="py-2.5 px-3 text-center">${slaBadge}</td>
           </tr>`;
       }).join("");
+
+      tbody.querySelectorAll(".btn-open-ticket").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-alert-idx"));
+          openTicketDetailModal(displayedAlerts[idx]);
+        });
+      });
     }
-
-    // SỰ KIỆN MỞ / ĐÓNG POPUP CHI TIẾT TICKET
-    document.getElementById("alertTableBody").addEventListener("click", (e) => {
-      const btn = e.target.closest(".btn-open-ticket");
-      if (!btn) return;
-      const idx = Number(btn.getAttribute("data-alert-index"));
-      if (!Number.isNaN(idx) && currentDisplayedAlerts[idx]) {
-        openTicketDetailModal(currentDisplayedAlerts[idx]);
-      }
-    });
-
-    document.getElementById("btnCloseTicketModal").addEventListener("click", closeTicketDetailModal);
-    document.getElementById("btnCloseTicketModalFooter").addEventListener("click", closeTicketDetailModal);
-    document.getElementById("ticketDetailModal").addEventListener("click", (e) => {
-      if (e.target.id === "ticketDetailModal") {
-        closeTicketDetailModal();
-      }
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !document.getElementById("ticketDetailModal").classList.contains("hidden")) {
-        closeTicketDetailModal();
-      }
-    });
-
-    document.getElementById("btnCopyTicketId").addEventListener("click", async () => {
-      if (!activeModalTicketId) return;
-      const copyBtn = document.getElementById("btnCopyTicketId");
-      try {
-        await navigator.clipboard.writeText(activeModalTicketId);
-        copyBtn.textContent = "✅ Đã copy";
-        setTimeout(() => { copyBtn.textContent = "📋 Copy ID"; }, 1800);
-      } catch (err) {
-        console.warn("Clipboard error:", err);
-      }
-    });
 
     function countBy(arr, key) {
       return arr.reduce((acc, item) => { const k = item[key] || "Khác"; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
@@ -2213,6 +2050,193 @@
       });
     }
 
-    // SỰ KIỆN 3 NÚT CHUYỂN NHANH NGÀY | TUẦN | THÁNG TRÊN BIỂU ĐỒ XU HƯỚNG
     document.querySelectorAll(".btn-trend-gran").forEach(btn => {
-      btn.addEventListener
+      btn.addEventListener("click", () => {
+        const gran = btn.getAttribute("data-trend-gran");
+        setTrendGranularityUI(gran);
+        updateTrendComboChart(currentFilteredRecords);
+      });
+    });
+
+    document.querySelectorAll(".nav-menu-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        switchMainMenu(btn.getAttribute("data-menu"));
+      });
+    });
+
+    const sidebarEl = document.getElementById("sidebarFilter");
+    let isSidebarCollapsed = false;
+
+    document.getElementById("btnToggleSidebar").addEventListener("click", () => {
+      isSidebarCollapsed = !isSidebarCollapsed;
+      sidebarEl.classList.toggle("collapsed", isSidebarCollapsed);
+      setTimeout(() => { Object.values(charts).forEach(c => c && c.resize()); }, 260);
+    });
+
+    document.getElementById("btnExportExcel").addEventListener("click", () => {
+      if (currentUserRole !== "Admin") return;
+      if (!appliedFilters.year) {
+        showYearWarning(true);
+        alert("Vui lòng chọn năm báo cáo trước khi xuất Excel!");
+        return;
+      }
+      if (!currentFilteredRecords || currentFilteredRecords.length === 0) {
+        alert("Không có dữ liệu nào để xuất Excel!");
+        return;
+      }
+
+      const exportRows = currentFilteredRecords.map((r, index) => {
+        const processingDays = r.processing_days !== undefined && r.processing_days !== ""
+          ? Number(r.processing_days)
+          : Math.max(1, Math.ceil((Number(r.duration_hours) || 0) / 24));
+
+        const teamName = String(r.team || "").toLowerCase();
+        const slaLimitDays = teamName.includes("code") ? 4 : 1;
+        const overdueDays = Math.max(0, processingDays - slaLimitDays);
+
+        return {
+          "STT": index + 1, "Mã Ticket (ID)": r.id, "Thời điểm tạo": r.created_at, "Ngày tạo": r.date,
+          "Tháng": r.month, "Tuần": getIsoWeekInfo(r).key, "Domain": r.domain, "Kênh": r.channel, "Trạng thái": r.status,
+          "Team": r.team, "Người xử lý": r.assignee, "Độ ưu tiên": r.priority,
+          "Nhóm loại yêu cầu": r.req_group, "Loại yêu cầu": r.req_type,
+          "Ngày triển khai": r.deployed_at, "Tổng thời gian xử lý": r.duration_str,
+          "Số ngày xử lý": processingDays, "Hạn xử lý (SLA)": r.due_at,
+          "Đánh giá SLA": r.sla_status, "Số ngày trễ hẹn": overdueDays
+        };
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(exportRows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, `Report_${appliedFilters.year}`);
+      const now = new Date();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}_${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+      XLSX.writeFile(workbook, `BaoCao_SLA_${appliedFilters.year}_${stamp}.xlsx`);
+    });
+
+    document.getElementById("filterYear").addEventListener("change", () => {
+      if (document.getElementById("filterYear").value) {
+        showYearWarning(false);
+      }
+      populateFilterOptions(true);
+    });
+    document.getElementById("filterMonth").addEventListener("change", () => populateWeekOptions(true));
+
+    document.getElementById("filterForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nextFilters = readCurrentFormFilters();
+      if (!nextFilters.year) {
+        showYearWarning(true);
+        alert("Vui lòng chọn năm báo cáo");
+        document.getElementById("filterYear").focus();
+        return;
+      }
+      showYearWarning(false);
+      appliedFilters = nextFilters;
+
+      if (nextFilters.month === "ALL") {
+        setTrendGranularityUI("month");
+      } else if (nextFilters.week === "ALL") {
+        setTrendGranularityUI("week");
+      } else {
+        setTrendGranularityUI("day");
+      }
+
+      renderDashboard();
+    });
+
+    document.getElementById("btnResetFilter").addEventListener("click", () => {
+      resetAllFiltersToDefault(true);
+    });
+
+    document.querySelectorAll(".btn-compare-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        compareMode = btn.getAttribute("data-compare-mode");
+        document.querySelectorAll(".btn-compare-tab").forEach(b => {
+          b.classList.remove("bg-sky-600", "text-white", "shadow-sm");
+          b.classList.add("text-slate-600");
+        });
+        btn.classList.add("bg-sky-600", "text-white", "shadow-sm");
+        btn.classList.remove("text-slate-600");
+        populateCompareScopeFilters();
+        populateComparisonOptions(true);
+      });
+    });
+
+    document.getElementById("compareYear").addEventListener("change", () => {
+      if (document.getElementById("compareYear").value) {
+        showCompareWarning(false);
+      }
+      populateCompareScopeFilters();
+      populateComparisonOptions(true);
+    });
+
+    ["compareDomain", "compareTeam", "compareAssignee"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        populateComparisonOptions(false);
+      });
+    });
+
+    document.getElementById("selectCompareA").addEventListener("change", () => renderComparisonResult());
+    document.getElementById("selectCompareB").addEventListener("change", () => renderComparisonResult());
+
+    document.getElementById("compareFilterForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (compareMode !== "year" && !document.getElementById("compareYear").value) {
+        showCompareWarning(true);
+        alert("Vui lòng chọn năm báo cáo");
+        document.getElementById("compareYear").focus();
+        return;
+      }
+      showCompareWarning(false);
+      populateComparisonOptions(false);
+    });
+
+    document.getElementById("btnResetCompare").addEventListener("click", () => {
+      showCompareWarning(false);
+      document.getElementById("compareYear").value = "";
+      ["compareDomain", "compareTeam", "compareAssignee"].forEach(id => {
+        document.getElementById(id).value = "ALL";
+      });
+      populateCompareScopeFilters();
+      populateComparisonOptions(true);
+    });
+
+    document.getElementById("accountForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (currentUserRole !== "Admin") return;
+
+      const rawEmail = document.getElementById("inputAccountEmail").value.trim().toLowerCase();
+      const note = document.getElementById("inputAccountNote").value.trim();
+      const role = document.getElementById("selectAccountRole").value === "Admin" ? "Admin" : "Viewer";
+
+      if (!rawEmail) {
+        showAccountFormMessage("Vui lòng nhập email tài khoản", false);
+        return;
+      }
+      if (rawEmail === ROOT_ADMIN_EMAIL.toLowerCase()) {
+        showAccountFormMessage("Tài khoản duc.hn@teko.vn đã là Admin mặc định", false);
+        return;
+      }
+
+      const now = new Date();
+      const updatedAt = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} ${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+      const key = encodeEmailKey(rawEmail);
+
+      try {
+        await set(ref(db, `permissions/${key}`), {
+          email: rawEmail,
+          note,
+          role,
+          updated_at: updatedAt
+        });
+        document.getElementById("inputAccountEmail").value = "";
+        document.getElementById("inputAccountNote").value = "";
+        document.getElementById("selectAccountRole").value = "Viewer";
+        showAccountFormMessage(`Đã lưu quyền ${role} cho ${rawEmail}`, true);
+      } catch (err) {
+        showAccountFormMessage("Không thể lưu phân quyền (kiểm tra Rules Firebase): " + err.message, false);
+      }
+    });
+  </script>
+</body>
+</html>
