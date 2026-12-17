@@ -31,6 +31,14 @@
       animation: fadeInSmooth 0.25s ease-out forwards;
     }
 
+    /* Toggle switch cho cấu hình hiển thị menu */
+    .menu-toggle-input:checked + .menu-toggle-track {
+      background-color: #0284c7;
+    }
+    .menu-toggle-input:checked + .menu-toggle-track .menu-toggle-thumb {
+      transform: translateX(18px);
+    }
+
     /* ================= DARK MODE STYLES ================= */
     body.dark-mode { background-color: #0b1120; color: #f1f5f9; }
     body.dark-mode .card { background-color: #1e293b; border-color: #334155; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
@@ -101,7 +109,8 @@
       border-color: #334155 !important;
       background-color: #0f172a !important;
     }
-    body.dark-mode #ticketDetailModal .detail-box {
+    body.dark-mode #ticketDetailModal .detail-box,
+    body.dark-mode .menu-setting-row {
       background-color: #0f172a !important;
       border-color: #334155 !important;
     }
@@ -651,6 +660,73 @@
           </form>
         </div>
 
+        <!-- CẤU HÌNH BẬT / TẮT HIỂN THỊ MENU (REAL-TIME) -->
+        <div class="card p-4 lg:p-5 mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold border border-sky-100">🧭</span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">Quản lý hiển thị Menu (Đồng bộ Real-Time)</h3>
+                <p class="text-[11px] text-slate-400">Bật hoặc tắt menu hiển thị trên trang live cho tất cả tài khoản. Trang chủ luôn bật mặc định.</p>
+              </div>
+            </div>
+            <p id="menuConfigMsg" class="hidden text-xs rounded-lg px-3 py-1.5 font-semibold"></p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Trang chủ (Khóa mặc định) -->
+            <div class="menu-setting-row flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🏠</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-700">Trang chủ</div>
+                  <div class="text-[10px] text-slate-400">Mặc định (không thể tắt)</div>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-not-allowed opacity-60">
+                <input type="checkbox" checked disabled class="sr-only menu-toggle-input" />
+                <div class="menu-toggle-track w-10 h-5 bg-slate-300 rounded-full transition-colors relative">
+                  <div class="menu-toggle-thumb w-4 h-4 bg-white rounded-full shadow absolute top-0.5 left-0.5 transition-transform"></div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Báo cáo tổng hợp -->
+            <div class="menu-setting-row flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">📊</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-700">Báo cáo tổng hợp</div>
+                  <div id="statusMenuOverview" class="text-[10px] font-semibold text-emerald-600">Đang hiển thị</div>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="toggleMenuOverview" data-menu-key="overview" checked class="sr-only menu-toggle-input" />
+                <div class="menu-toggle-track w-10 h-5 bg-slate-300 rounded-full transition-colors relative">
+                  <div class="menu-toggle-thumb w-4 h-4 bg-white rounded-full shadow absolute top-0.5 left-0.5 transition-transform"></div>
+                </div>
+              </label>
+            </div>
+
+            <!-- So sánh sản lượng -->
+            <div class="menu-setting-row flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">⚖️</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-700">So sánh sản lượng</div>
+                  <div id="statusMenuCompare" class="text-[10px] font-semibold text-emerald-600">Đang hiển thị</div>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="toggleMenuCompare" data-menu-key="compare" checked class="sr-only menu-toggle-input" />
+                <div class="menu-toggle-track w-10 h-5 bg-slate-300 rounded-full transition-colors relative">
+                  <div class="menu-toggle-thumb w-4 h-4 bg-white rounded-full shadow absolute top-0.5 left-0.5 transition-transform"></div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
         <div class="card p-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
@@ -821,6 +897,12 @@
     let isFirstLoad = true;
     let dbListenerRef = null;
     let permListenerRef = null;
+    let menuConfigListenerRef = null;
+    let menuVisibility = {
+      home: true,
+      overview: true,
+      compare: true
+    };
     let activeMenu = "home";
     let compareMode = "week";
     let compareGroupMap = new Map();
@@ -841,6 +923,49 @@
       const record = permissionsMap[key];
       if (record && record.role === "Admin") return "Admin";
       return "Viewer";
+    }
+
+    function showMenuConfigMessage(text, isSuccess = true) {
+      const msgEl = document.getElementById("menuConfigMsg");
+      if (!msgEl) return;
+      msgEl.textContent = text;
+      msgEl.className = isSuccess
+        ? "text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 font-semibold"
+        : "text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5 font-semibold";
+      msgEl.classList.remove("hidden");
+      setTimeout(() => msgEl.classList.add("hidden"), 3000);
+    }
+
+    function applyMenuVisibilityUI() {
+      const showOverview = menuVisibility.overview !== false;
+      const showCompare = menuVisibility.compare !== false;
+
+      document.getElementById("navReportOverview").classList.toggle("hidden", !showOverview);
+      document.getElementById("navCompareVolume").classList.toggle("hidden", !showCompare);
+
+      const toggleOverview = document.getElementById("toggleMenuOverview");
+      const toggleCompare = document.getElementById("toggleMenuCompare");
+      const statusOverview = document.getElementById("statusMenuOverview");
+      const statusCompare = document.getElementById("statusMenuCompare");
+
+      if (toggleOverview) toggleOverview.checked = showOverview;
+      if (toggleCompare) toggleCompare.checked = showCompare;
+      if (statusOverview) {
+        statusOverview.textContent = showOverview ? "Đang hiển thị" : "Đang ẩn";
+        statusOverview.className = showOverview
+          ? "text-[10px] font-semibold text-emerald-600"
+          : "text-[10px] font-semibold text-rose-500";
+      }
+      if (statusCompare) {
+        statusCompare.textContent = showCompare ? "Đang hiển thị" : "Đang ẩn";
+        statusCompare.className = showCompare
+          ? "text-[10px] font-semibold text-emerald-600"
+          : "text-[10px] font-semibold text-rose-500";
+      }
+
+      if ((activeMenu === "overview" && !showOverview) || (activeMenu === "compare" && !showCompare)) {
+        switchMainMenu("home");
+      }
     }
 
     function applyRolePermissionsUI() {
@@ -869,7 +994,11 @@
 
     function switchMainMenu(menu) {
       const isAdmin = currentUserRole === "Admin";
-      const validMenus = isAdmin ? ["home", "overview", "compare", "accounts"] : ["home", "overview", "compare"];
+      const validMenus = ["home"];
+      if (menuVisibility.overview !== false) validMenus.push("overview");
+      if (menuVisibility.compare !== false) validMenus.push("compare");
+      if (isAdmin) validMenus.push("accounts");
+
       const targetMenu = validMenus.includes(menu) ? menu : "home";
       activeMenu = targetMenu;
       sessionStorage.setItem(ACTIVE_MENU_KEY, targetMenu);
@@ -913,8 +1042,9 @@
         mainBanner.classList.remove("hidden");
         viewAccounts.classList.remove("hidden");
         bannerTitle.textContent = "TEKO SUPPORT DASHBOARD — QUẢN LÝ TÀI KHOẢN";
-        bannerDesc.textContent = "Phân quyền truy cập hệ thống (Admin / Viewer) cho các thành viên.";
+        bannerDesc.textContent = "Phân quyền truy cập hệ thống (Admin / Viewer) và quản lý hiển thị menu.";
         renderAccountsTable();
+        applyMenuVisibilityUI();
       } else {
         mainBanner.classList.remove("hidden");
         viewOverview.classList.remove("hidden");
@@ -1043,6 +1173,7 @@
     async function clearSessionAndSignOut(message = "") {
       if (dbListenerRef) { off(dbListenerRef); dbListenerRef = null; }
       if (permListenerRef) { off(permListenerRef); permListenerRef = null; }
+      if (menuConfigListenerRef) { off(menuConfigListenerRef); menuConfigListenerRef = null; }
       isFirstLoad = true;
       allReportsByYear = {};
       permissionsMap = {};
@@ -1154,6 +1285,21 @@
     }, 60 * 1000);
 
     function startRealtimeListeners() {
+      if (!menuConfigListenerRef) {
+        menuConfigListenerRef = ref(db, "settings/menu_visibility");
+        onValue(menuConfigListenerRef, (snapshot) => {
+          const val = snapshot.val() || {};
+          menuVisibility = {
+            home: true,
+            overview: val.overview !== false,
+            compare: val.compare !== false
+          };
+          applyMenuVisibilityUI();
+        }, (err) => {
+          console.warn("Menu visibility listener warning:", err);
+        });
+      }
+
       if (!permListenerRef) {
         permListenerRef = ref(db, "permissions");
         onValue(permListenerRef, async (snapshot) => {
@@ -2199,6 +2345,28 @@
       });
       populateCompareScopeFilters();
       populateComparisonOptions(true);
+    });
+
+    // SỰ KIỆN BẬT / TẮT HIỂN THỊ MENU REAL-TIME (ADMIN)
+    ["toggleMenuOverview", "toggleMenuCompare"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", async () => {
+        if (currentUserRole !== "Admin") return;
+        const nextOverview = document.getElementById("toggleMenuOverview").checked;
+        const nextCompare = document.getElementById("toggleMenuCompare").checked;
+        try {
+          await set(ref(db, "settings/menu_visibility"), {
+            home: true,
+            overview: nextOverview,
+            compare: nextCompare
+          });
+          showMenuConfigMessage("Đã cập nhật hiển thị menu trên trang live", true);
+        } catch (err) {
+          showMenuConfigMessage("Lỗi lưu cấu hình (kiểm tra Rules Firebase): " + err.message, false);
+          applyMenuVisibilityUI();
+        }
+      });
     });
 
     document.getElementById("accountForm").addEventListener("submit", async (e) => {
