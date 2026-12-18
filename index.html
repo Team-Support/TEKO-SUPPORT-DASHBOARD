@@ -1634,25 +1634,42 @@
     function parseFullDateTime(rawStr) {
       const s = String(rawStr || "").trim();
       if (!s) return null;
-      const [datePart, timePart = "00:00:00"] = s.split(/\s+/);
-      const parts = datePart.split(/[-/]/);
-      if (parts.length !== 3) return null;
-      let d, m, y;
-      if (parts[0].length === 4) {
-        [y, m, d] = parts.map(Number);
-      } else {
-        [d, m, y] = parts.map(Number);
+
+      // Dạng 1: HH:mm:ss DD-MM-YYYY (hoặc HH:mm DD/MM/YYYY)
+      let m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (m) {
+        const [, hh, mm, ss = "0", d, mo, y] = m;
+        const dt = new Date(Number(y), Number(mo) - 1, Number(d), Number(hh), Number(mm), Number(ss));
+        return isNaN(dt.getTime()) ? null : dt;
       }
-      const [hh = 0, mm = 0, ss = 0] = timePart.split(":").map(Number);
-      const dt = new Date(y, m - 1, d, hh, mm, ss);
-      return isNaN(dt.getTime()) ? null : dt;
+
+      // Dạng 2: DD/MM/YYYY HH:mm:ss (hoặc YYYY-MM-DD HH:mm:ss)
+      m = s.match(/^(\d{1,4})[-/](\d{1,2})[-/](\d{1,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (m) {
+        let [, a, b, c, hh = "0", mm = "0", ss = "0"] = m;
+        let y, mo, d;
+        if (a.length === 4) {
+          y = Number(a); mo = Number(b); d = Number(c);
+        } else {
+          d = Number(a); mo = Number(b); y = Number(c);
+        }
+        const dt = new Date(y, mo - 1, d, Number(hh), Number(mm), Number(ss));
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+
+      // Fallback: để JS tự parse
+      const fallback = new Date(s);
+      return isNaN(fallback.getTime()) ? null : fallback;
     }
 
     function getLatestTicketTime(records) {
       let latestMs = -1;
       let latestLabel = "";
+      let fallbackRaw = "";
       (records || []).forEach(r => {
-        const raw = r.created_at || r.date || "";
+        const raw = String(r.created_at || r.date || "").trim();
+        if (!raw) return;
+        if (!fallbackRaw) fallbackRaw = raw;
         const dt = parseFullDateTime(raw);
         if (!dt) return;
         const ms = dt.getTime();
@@ -1662,7 +1679,7 @@
           latestLabel = `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
         }
       });
-      return latestLabel || "--:--:--";
+      return latestLabel || fallbackRaw || "--:--:--";
     }
 
     function populateFilterOptions(forceDefault = false) {
