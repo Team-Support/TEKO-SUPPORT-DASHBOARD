@@ -1631,21 +1631,45 @@
       fillSelect("filterWeek", sortedKeys, "Tất cả các tuần", k => weekMap.get(k), forceDefault);
     }
 
+    function parseFullDateTime(rawStr) {
+      const s = String(rawStr || "").trim();
+      if (!s) return null;
+      const [datePart, timePart = "00:00:00"] = s.split(/\s+/);
+      const parts = datePart.split(/[-/]/);
+      if (parts.length !== 3) return null;
+      let d, m, y;
+      if (parts[0].length === 4) {
+        [y, m, d] = parts.map(Number);
+      } else {
+        [d, m, y] = parts.map(Number);
+      }
+      const [hh = 0, mm = 0, ss = 0] = timePart.split(":").map(Number);
+      const dt = new Date(y, m - 1, d, hh, mm, ss);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function getLatestTicketTime(records) {
+      let latestMs = -1;
+      let latestLabel = "";
+      (records || []).forEach(r => {
+        const raw = r.created_at || r.date || "";
+        const dt = parseFullDateTime(raw);
+        if (!dt) return;
+        const ms = dt.getTime();
+        if (ms > latestMs) {
+          latestMs = ms;
+          const pad = n => String(n).padStart(2, "0");
+          latestLabel = `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+        }
+      });
+      return latestLabel || "--:--:--";
+    }
+
     function populateFilterOptions(forceDefault = false) {
       const selectedYear = document.getElementById("filterYear").value || "ALL";
       const records = getRecordsByYearSelection(selectedYear);
 
-      if (selectedYear === "ALL") {
-        const latestUpdated = Object.values(allReportsByYear)
-          .map(y => y && y.last_updated)
-          .filter(Boolean)
-          .sort()
-          .pop();
-        document.getElementById("lastUpdated").textContent = latestUpdated || "--:--:--";
-      } else {
-        const yearObj = allReportsByYear[selectedYear] || {};
-        document.getElementById("lastUpdated").textContent = yearObj.last_updated || "--:--:--";
-      }
+      document.getElementById("lastUpdated").textContent = getLatestTicketTime(records);
 
       populateMonthOptions(forceDefault);
       populateWeekOptions(forceDefault);
