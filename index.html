@@ -44,13 +44,16 @@
     body.dark-mode .card { background-color: #1e293b; border-color: #334155; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
     body.dark-mode #topUserCard,
     body.dark-mode #btnToggleSidebar,
-    body.dark-mode #btnThemeToggle {
+    body.dark-mode #btnThemeToggle,
+    body.dark-mode #btnPresenceToggle,
+    body.dark-mode #presenceDropdown {
       background-color: #1e293b !important;
       border-color: #334155 !important;
       color: #e2e8f0 !important;
     }
     body.dark-mode #btnToggleSidebar:hover,
-    body.dark-mode #btnThemeToggle:hover {
+    body.dark-mode #btnThemeToggle:hover,
+    body.dark-mode #btnPresenceToggle:hover {
       background-color: #334155 !important;
     }
     body.dark-mode #btnToggleSidebar svg { color: #e2e8f0 !important; }
@@ -327,6 +330,35 @@
         </div>
 
         <div class="flex items-center gap-2.5">
+          <!-- NÚT HIỂN THỊ TÀI KHOẢN ĐANG ONLINE (CHỈ HIỆN VỚI ADMIN) -->
+          <div id="presenceWidget" class="hidden relative">
+            <button
+              id="btnPresenceToggle"
+              type="button"
+              title="Xem tài khoản đang truy cập báo cáo"
+              class="inline-flex items-center gap-2 px-3 h-10 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg shadow-sm text-xs font-semibold transition"
+            >
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              <span id="presenceCountText">0 đang xem</span>
+            </button>
+
+            <div
+              id="presenceDropdown"
+              class="hidden absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden"
+            >
+              <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Đang truy cập báo cáo</span>
+                <span id="presenceDropdownBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0 online</span>
+              </div>
+              <div id="presenceList" class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs">
+                <div class="px-3.5 py-4 text-center text-slate-400">Chưa có ai online</div>
+              </div>
+            </div>
+          </div>
+
           <!-- NÚT CHUYỂN GIAO DIỆN SÁNG / TỐI -->
           <button
             id="btnThemeToggle"
@@ -857,7 +889,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, onValue, get, set, remove, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, get, set, remove, off, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDWy82f4KYhT4VUuKGuNPZFJ-Kil_yDM40",
@@ -961,6 +993,9 @@
     let dbListenerRef = null;
     let permListenerRef = null;
     let menuConfigListenerRef = null;
+    let presenceListenerRef = null;
+    let myPresenceRef = null;
+    let presenceMap = {};
 
     // ================= ĐĂNG KÝ MENU ĐỘNG (MENU_REGISTRY) =================
     const MENU_REGISTRY = [
@@ -1132,6 +1167,13 @@
 
       document.getElementById("adminConnectionCard").classList.toggle("hidden", !isAdmin);
       document.getElementById("navAccounts").classList.toggle("hidden", !isAdmin);
+      const presenceWidget = document.getElementById("presenceWidget");
+      if (presenceWidget) {
+        presenceWidget.classList.toggle("hidden", !isAdmin);
+        if (!isAdmin) {
+          document.getElementById("presenceDropdown")?.classList.add("hidden");
+        }
+      }
 
       const exportBtn = document.getElementById("btnExportExcel");
       if (isAdmin && activeMenu === "overview") {
@@ -1360,6 +1402,12 @@
     const loginErrorMsg = document.getElementById("loginErrorMsg");
 
     async function clearSessionAndSignOut(message = "") {
+      if (myPresenceRef) {
+        try { await remove(myPresenceRef); } catch (e) {}
+        myPresenceRef = null;
+      }
+      if (presenceListenerRef) { off(presenceListenerRef); presenceListenerRef = null; }
+      presenceMap = {};
       if (dbListenerRef) { off(dbListenerRef); dbListenerRef = null; }
       if (permListenerRef) { off(permListenerRef); permListenerRef = null; }
       if (menuConfigListenerRef) { off(menuConfigListenerRef); menuConfigListenerRef = null; }
@@ -1478,6 +1526,7 @@
         authLoadingScreen.classList.add("hidden");
         loginScreen.classList.add("hidden");
         dashboardApp.classList.remove("hidden");
+        startPresenceTracking(user, emailLower, currentUserRole);
         startRealtimeListeners();
       } else {
         authLoadingScreen.classList.add("hidden");
@@ -1492,6 +1541,84 @@
         await clearSessionAndSignOut("Đã qua ngày mới (00:00). Vui lòng chọn tài khoản để tiếp tục phiên làm việc.");
       }
     }, 60 * 1000);
+
+    function renderPresenceList() {
+      const countText = document.getElementById("presenceCountText");
+      const badgeEl = document.getElementById("presenceDropdownBadge");
+      const listEl = document.getElementById("presenceList");
+      if (!countText || !badgeEl || !listEl) return;
+
+      const users = Object.values(presenceMap || {}).filter(u => u && u.email);
+      users.sort((a, b) => String(b.online_at || "").localeCompare(String(a.online_at || "")));
+
+      countText.textContent = `${users.length} đang xem`;
+      badgeEl.textContent = `${users.length} online`;
+
+      if (users.length === 0) {
+        listEl.innerHTML = `<div class="px-3.5 py-4 text-center text-slate-400">Chưa có ai online</div>`;
+        return;
+      }
+
+      listEl.innerHTML = users.map(u => {
+        const isAdm = u.role === "Admin";
+        const roleBadge = isAdm
+          ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#feefc8] text-[#243e72]">Admin</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Viewer</span>`;
+        return `
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0"></span>
+                <span class="font-semibold text-slate-700 truncate">${u.name || u.email}</span>
+                ${roleBadge}
+              </div>
+              <div class="text-[10px] text-slate-400 truncate mt-0.5 pl-3.5">${u.email}</div>
+            </div>
+            <div class="text-[10px] font-mono text-slate-400 flex-shrink-0">${u.online_at || "--:--"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startPresenceTracking(user, emailLower, role) {
+      const key = encodeEmailKey(emailLower);
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const onlineAt = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      myPresenceRef = ref(db, `presence/${key}`);
+      const payload = {
+        email: emailLower,
+        name: user.displayName || emailLower,
+        role: role || "Viewer",
+        online_at: onlineAt
+      };
+      set(myPresenceRef, payload).catch(e => console.warn("Không ghi được presence:", e));
+      onDisconnect(myPresenceRef).remove().catch(() => {});
+
+      if (!presenceListenerRef) {
+        presenceListenerRef = ref(db, "presence");
+        onValue(presenceListenerRef, (snapshot) => {
+          presenceMap = snapshot.val() || {};
+          renderPresenceList();
+        }, (err) => {
+          console.warn("Presence listener warning:", err);
+        });
+      }
+    }
+
+    document.getElementById("btnPresenceToggle")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("presenceDropdown")?.classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+      const widget = document.getElementById("presenceWidget");
+      const dd = document.getElementById("presenceDropdown");
+      if (widget && dd && !widget.contains(e.target)) {
+        dd.classList.add("hidden");
+      }
+    });
 
     function startRealtimeListeners() {
       if (!menuConfigListenerRef) {
