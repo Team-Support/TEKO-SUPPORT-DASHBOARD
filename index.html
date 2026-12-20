@@ -1931,7 +1931,7 @@
 
       const labels = orderedBuckets.map(b => b.label);
       const totalData = orderedBuckets.map(b => b.total);
-      const lateData = orderedBuckets.map(b => b.late);
+      const lateData = orderedBuckets.map(b => b.late > 0 ? b.late : null);
       const slaRateData = orderedBuckets.map(b => b.total > 0 ? Number((((b.total - b.late) / b.total) * 100).toFixed(1)) : null);
 
       const maxTotal = totalData.length > 0 ? Math.max(...totalData) : 0;
