@@ -251,7 +251,7 @@
             </span>
           </div>
           <div class="mt-1.5 flex items-center justify-between">
-            <span class="text-[#bbc6dc]">Cập nhật đến:</span>
+            <span class="text-[#bbc6dc]">Cập nhật lúc:</span>
             <span id="lastUpdated" class="text-white font-mono">--:--:--</span>
           </div>
         </div>
@@ -1433,6 +1433,26 @@
         if (!matchDomain && !isRootAdmin && !isExplicitlyGranted) {
           await clearSessionAndSignOut(`Tài khoản ${user.email} chưa được cấp quyền truy cập báo cáo này.`);
           return;
+        }
+
+        // Tự động ghi nhận tài khoản @teko.vn / @phongvu.vn mới vào danh sách phân quyền với quyền Viewer
+        const userKey = encodeEmailKey(emailLower);
+        if (!isRootAdmin && !permissionsMap[userKey]) {
+          const now = new Date();
+          const pad = n => String(n).padStart(2, "0");
+          const updatedAt = `${pad(now.getHours())}:${pad(now.getMinutes())} ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+          const newRecord = {
+            email: emailLower,
+            note: user.displayName || "Tự động ghi nhận khi đăng nhập",
+            role: "Viewer",
+            updated_at: updatedAt
+          };
+          try {
+            await set(ref(db, `permissions/${userKey}`), newRecord);
+            permissionsMap[userKey] = newRecord;
+          } catch (e) {
+            console.warn("Không thể tự động ghi nhận tài khoản (kiểm tra Rules Firebase):", e);
+          }
         }
 
         currentUserEmail = emailLower;
