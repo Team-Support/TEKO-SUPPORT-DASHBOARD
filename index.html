@@ -1936,6 +1936,7 @@
 
       const maxTotal = totalData.length > 0 ? Math.max(...totalData) : 0;
       const suggestedYMax = maxTotal > 0 ? Math.ceil((maxTotal * 1.15) / 5) * 5 : 10;
+      const isSinglePoint = labels.filter((_, i) => totalData[i] > 0).length <= 1;
 
       if (charts["chartDailyTrend"]) charts["chartDailyTrend"].destroy();
       const ctx = document.getElementById("chartDailyTrend").getContext("2d");
@@ -1949,18 +1950,20 @@
           labels,
           datasets: [
             {
-              type: "line",
+              type: isSinglePoint ? "bar" : "line",
               label: "Tỷ lệ đạt SLA (%)",
               data: slaRateData,
               yAxisID: "y1",
-              borderColor: isDarkMode ? "#feefc8" : "#51504f",
-              backgroundColor: isDarkMode ? "#feefc8" : "#51504f",
-              borderWidth: 2.5,
-              pointRadius: 3.5,
-              pointHoverRadius: 5,
+              borderColor: isSinglePoint ? "#10b981" : (isDarkMode ? "#feefc8" : "#51504f"),
+              backgroundColor: isSinglePoint ? "#10b981" : (isDarkMode ? "#feefc8" : "#51504f"),
+              borderRadius: isSinglePoint ? 5 : 0,
+              maxBarThickness: isSinglePoint ? 32 : undefined,
+              borderWidth: isSinglePoint ? 0 : 2.5,
+              pointRadius: isSinglePoint ? 0 : 3.5,
+              pointHoverRadius: isSinglePoint ? 0 : 5,
               tension: 0.35,
               spanGaps: true,
-              order: 1
+              order: isSinglePoint ? 2 : 1
             },
             {
               type: "bar",
