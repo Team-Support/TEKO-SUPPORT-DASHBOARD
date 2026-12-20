@@ -1957,7 +1957,9 @@
               borderColor: isSinglePoint ? "#10b981" : (isDarkMode ? "#feefc8" : "#51504f"),
               backgroundColor: isSinglePoint ? "#10b981" : (isDarkMode ? "#feefc8" : "#51504f"),
               borderRadius: isSinglePoint ? 5 : 0,
-              maxBarThickness: isSinglePoint ? 32 : undefined,
+              maxBarThickness: isSinglePoint ? 44 : undefined,
+              categoryPercentage: isSinglePoint ? 0.35 : 0.8,
+              barPercentage: isSinglePoint ? 0.85 : 0.9,
               borderWidth: isSinglePoint ? 0 : 2.5,
               pointRadius: isSinglePoint ? 0 : 3.5,
               pointHoverRadius: isSinglePoint ? 0 : 5,
@@ -1972,7 +1974,9 @@
               yAxisID: "y",
               backgroundColor: "#243e72",
               borderRadius: 5,
-              maxBarThickness: 32,
+              maxBarThickness: isSinglePoint ? 44 : 32,
+              categoryPercentage: isSinglePoint ? 0.35 : 0.8,
+              barPercentage: isSinglePoint ? 0.85 : 0.9,
               order: 2
             },
             {
@@ -1982,7 +1986,9 @@
               yAxisID: "y",
               backgroundColor: "#ef4444",
               borderRadius: 5,
-              maxBarThickness: 32,
+              maxBarThickness: isSinglePoint ? 44 : 32,
+              categoryPercentage: isSinglePoint ? 0.35 : 0.8,
+              barPercentage: isSinglePoint ? 0.85 : 0.9,
               minBarLength: 16,
               order: 3
             }
