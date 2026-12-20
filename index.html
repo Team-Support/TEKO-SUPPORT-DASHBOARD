@@ -546,9 +546,9 @@
         <!-- HÀNG 4: BẢNG TICKET CẦN CHÚ Ý -->
         <div class="card p-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <h3 class="font-bold text-slate-700 text-sm">Danh sách Ticket Cần Ưu Tiên (Trễ SLA hoặc Đang mở)</h3>
+            <h3 class="font-bold text-slate-700 text-sm">Danh sách Ticket trễ SLA</h3>
             <span id="alertTableBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">
-              0 ticket cần chú ý
+              0 ticket trễ SLA
             </span>
           </div>
 
@@ -2401,11 +2401,11 @@
     });
 
     function updateAlertTable(data) {
-      const alerts = data.filter(r => r.sla_status === "Fail" || !String(r.status || "").toLowerCase().includes("đã đóng"));
-      document.getElementById("alertTableBadge").textContent = `${alerts.length} ticket cần chú ý`;
+      const alerts = data.filter(r => r.sla_status === "Fail");
+      document.getElementById("alertTableBadge").textContent = `${alerts.length} ticket trễ SLA`;
       const tbody = document.getElementById("alertTableBody");
       if (alerts.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-emerald-600 font-medium">Tuyệt vời! Không có ticket nào trễ SLA hoặc đang tồn đọng theo bộ lọc này.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-emerald-600 font-medium">Tuyệt vời! Không có ticket nào trễ SLA theo bộ lọc này.</td></tr>`;
         return;
       }
 
