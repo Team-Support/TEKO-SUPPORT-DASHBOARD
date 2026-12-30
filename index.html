@@ -46,6 +46,8 @@
     body.dark-mode #btnToggleSidebar,
     body.dark-mode #btnThemeToggle,
     body.dark-mode #btnPresenceToggle,
+    body.dark-mode #btnReqTypeToggle,
+    body.dark-mode #reqTypeDropdownList,
     body.dark-mode #presenceDropdown {
       background-color: #1e293b !important;
       border-color: #334155 !important;
@@ -503,11 +505,16 @@
                 </select>
               </div>
 
-              <div>
+              <div class="relative" id="reqTypeDropdownWrapper">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Loại yêu cầu</label>
-                <select id="filterReqType" autocomplete="off" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-[#243e72]">
-                  <option value="ALL">Tất cả loại yêu cầu</option>
-                </select>
+                <input type="hidden" id="filterReqType" value="ALL" />
+                <button type="button" id="btnReqTypeToggle" class="w-full flex items-center justify-between bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none focus:border-[#243e72] text-left">
+                  <span id="btnReqTypeLabel" class="truncate">Tất cả loại yêu cầu</span>
+                  <svg class="w-3.5 h-3.5 text-slate-500 flex-shrink-0 ml-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <ul id="reqTypeDropdownList" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-slate-300 rounded-lg shadow-xl max-h-60 overflow-y-auto py-1 text-xs">
+                  <li data-val="ALL" class="px-3 py-2 hover:bg-sky-50 cursor-pointer font-semibold text-slate-700">Tất cả loại yêu cầu</li>
+                </ul>
               </div>
             </div>
 
@@ -1913,7 +1920,7 @@
       fillSelect("filterAssignee", getMasterOrFallbackList(masterAssignees, records.map(r => r.assignee).filter(Boolean)), "Tất cả nhân sự", x => x, forceDefault);
       fillSelect("filterChannel", getMasterOrFallbackList(masterChannels, records.map(r => r.channel).filter(Boolean)), "Tất cả kênh", x => x, forceDefault);
       fillSelect("filterReqGroup", getMasterOrFallbackList(masterReqGroups, records.map(r => r.req_group).filter(Boolean)), "Tất cả nhóm yêu cầu", x => x, forceDefault);
-      fillSelect("filterReqType", getMasterOrFallbackList(masterReqTypes, records.map(r => r.req_type).filter(Boolean)), "Tất cả loại yêu cầu", x => x, forceDefault);
+      populateReqTypeOptions(records, forceDefault);
     }
 
     function populateCompareScopeFilters() {
@@ -1935,6 +1942,77 @@
       fillSelect("compareTeam", getMasterOrFallbackList(masterTeams, records.map(r => r.team).filter(Boolean)), "Tất cả Team", x => x, false);
       fillSelect("compareAssignee", getMasterOrFallbackList(masterAssignees, records.map(r => r.assignee).filter(Boolean)), "Tất cả nhân sự", x => x, false);
     }
+
+    function getReqTypesForGroup(selectedGroup, records) {
+      if (!selectedGroup || selectedGroup === "ALL") {
+        const masterReqTypes = masterData?.req_types || [];
+        return getMasterOrFallbackList(masterReqTypes, records.map(r => r.req_type).filter(Boolean));
+      }
+      const result = new Set();
+      if (masterData && masterData.req_type_map && Array.isArray(masterData.req_type_map[selectedGroup])) {
+        masterData.req_type_map[selectedGroup].forEach(t => {
+          const s = String(t || "").trim();
+          if (s) result.add(s);
+        });
+      }
+      records.forEach(r => {
+        if (r.req_group === selectedGroup) {
+          const s = String(r.req_type || "").trim();
+          if (s) result.add(s);
+        }
+      });
+      return [...result];
+    }
+
+    function setReqTypeValue(val, labelText) {
+      const input = document.getElementById("filterReqType");
+      const label = document.getElementById("btnReqTypeLabel");
+      if (input) input.value = val || "ALL";
+      if (label) label.textContent = labelText || (val === "ALL" ? "Tất cả loại yêu cầu" : val);
+    }
+
+    function populateReqTypeOptions(recordsArg, forceDefault = false) {
+      const selectedYear = document.getElementById("filterYear")?.value || "ALL";
+      const records = recordsArg || getRecordsByYearSelection(selectedYear);
+      const selectedGroup = document.getElementById("filterReqGroup")?.value || "ALL";
+      const items = getReqTypesForGroup(selectedGroup, records);
+
+      const currentVal = document.getElementById("filterReqType")?.value || "ALL";
+      const nextVal = (!forceDefault && items.includes(currentVal)) ? currentVal : "ALL";
+      setReqTypeValue(nextVal, nextVal === "ALL" ? "Tất cả loại yêu cầu" : nextVal);
+
+      const listEl = document.getElementById("reqTypeDropdownList");
+      if (!listEl) return;
+
+      const optionsHtml = [`<li data-val="ALL" class="px-3 py-2 hover:bg-sky-50 cursor-pointer ${nextVal === "ALL" ? "bg-sky-50 font-semibold text-[#243e72]" : "text-slate-700"}">Tất cả loại yêu cầu</li>`]
+        .concat(items.map(t => `<li data-val="${String(t).replace(/"/g, "&quot;")}" class="px-3 py-2 hover:bg-sky-50 cursor-pointer ${nextVal === t ? "bg-sky-50 font-semibold text-[#243e72]" : "text-slate-700"}">${t}</li>`));
+      listEl.innerHTML = optionsHtml.join("");
+
+      listEl.querySelectorAll("li").forEach(li => {
+        li.addEventListener("click", () => {
+          const val = li.getAttribute("data-val") || "ALL";
+          setReqTypeValue(val, li.textContent.trim());
+          listEl.classList.add("hidden");
+        });
+      });
+    }
+
+    document.getElementById("filterReqGroup")?.addEventListener("change", () => {
+      populateReqTypeOptions(null, true);
+    });
+
+    document.getElementById("btnReqTypeToggle")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("reqTypeDropdownList")?.classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("reqTypeDropdownWrapper");
+      const list = document.getElementById("reqTypeDropdownList");
+      if (wrap && list && !wrap.contains(e.target)) {
+        list.classList.add("hidden");
+      }
+    });
 
     function fillSelect(id, items, defaultLabel, labelFn = x => x, forceDefault = false) {
       const sel = document.getElementById(id);
