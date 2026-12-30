@@ -996,6 +996,8 @@
     let presenceListenerRef = null;
     let myPresenceRef = null;
     let presenceMap = {};
+    let masterDataListenerRef = null;
+    let masterData = null;
 
     // ================= ĐĂNG KÝ MENU ĐỘNG (MENU_REGISTRY) =================
     const MENU_REGISTRY = [
@@ -1411,6 +1413,8 @@
       if (dbListenerRef) { off(dbListenerRef); dbListenerRef = null; }
       if (permListenerRef) { off(permListenerRef); permListenerRef = null; }
       if (menuConfigListenerRef) { off(menuConfigListenerRef); menuConfigListenerRef = null; }
+      if (masterDataListenerRef) { off(masterDataListenerRef); masterDataListenerRef = null; }
+      masterData = null;
       isFirstLoad = true;
       allReportsByYear = {};
       permissionsMap = {};
@@ -1620,7 +1624,51 @@
       }
     });
 
+    function getMasterOrFallbackList(masterList, recordValues) {
+      const merged = new Set();
+      if (Array.isArray(masterList)) {
+        masterList.forEach(v => {
+          const s = String(v || "").trim();
+          if (s) merged.add(s);
+        });
+      }
+      recordValues.forEach(v => {
+        const s = String(v || "").trim();
+        if (s) merged.add(s);
+      });
+      return [...merged];
+    }
+
+    function getSlaLimitDays(teamNameRaw) {
+      const tRaw = String(teamNameRaw || "").trim();
+      if (masterData && masterData.teams) {
+        if (masterData.teams[tRaw] && Number(masterData.teams[tRaw].sla_limit_days) > 0) {
+          return Number(masterData.teams[tRaw].sla_limit_days);
+        }
+        const tLower = tRaw.toLowerCase();
+        const foundKey = Object.keys(masterData.teams).find(k => k.toLowerCase() === tLower);
+        if (foundKey && Number(masterData.teams[foundKey].sla_limit_days) > 0) {
+          return Number(masterData.teams[foundKey].sla_limit_days);
+        }
+      }
+      return tRaw.toLowerCase().includes("code") ? 4 : 1;
+    }
+
     function startRealtimeListeners() {
+      if (!masterDataListenerRef) {
+        masterDataListenerRef = ref(db, "master_data");
+        onValue(masterDataListenerRef, (snapshot) => {
+          masterData = snapshot.val() || null;
+          populateFilterOptions(false);
+          populateCompareScopeFilters();
+          if (currentFilteredRecords && currentFilteredRecords.length > 0) {
+            updatePriorityChart(currentFilteredRecords);
+          }
+        }, (err) => {
+          console.warn("Master data listener warning:", err);
+        });
+      }
+
       if (!menuConfigListenerRef) {
         menuConfigListenerRef = ref(db, "settings/menu_visibility");
         onValue(menuConfigListenerRef, (snapshot) => {
@@ -1837,10 +1885,15 @@
 
       populateMonthOptions(forceDefault);
       populateWeekOptions(forceDefault);
-      fillSelect("filterDomain", [...new Set(records.map(r => r.domain).filter(Boolean))].sort(), "Tất cả Domain", x => x, forceDefault);
-      fillSelect("filterTeam", [...new Set(records.map(r => r.team).filter(Boolean))].sort(), "Tất cả Team", x => x, forceDefault);
-      fillSelect("filterAssignee", [...new Set(records.map(r => r.assignee).filter(Boolean))].sort(), "Tất cả nhân sự", x => x, forceDefault);
-      fillSelect("filterChannel", [...new Set(records.map(r => r.channel).filter(Boolean))].sort(), "Tất cả kênh", x => x, forceDefault);
+      const masterDomains = masterData?.domains || [];
+      const masterTeams = masterData?.teams ? Object.keys(masterData.teams) : [];
+      const masterAssignees = masterData?.assignees || [];
+      const masterChannels = masterData?.channels || [];
+
+      fillSelect("filterDomain", getMasterOrFallbackList(masterDomains, records.map(r => r.domain).filter(Boolean)), "Tất cả Domain", x => x, forceDefault);
+      fillSelect("filterTeam", getMasterOrFallbackList(masterTeams, records.map(r => r.team).filter(Boolean)), "Tất cả Team", x => x, forceDefault);
+      fillSelect("filterAssignee", getMasterOrFallbackList(masterAssignees, records.map(r => r.assignee).filter(Boolean)), "Tất cả nhân sự", x => x, forceDefault);
+      fillSelect("filterChannel", getMasterOrFallbackList(masterChannels, records.map(r => r.channel).filter(Boolean)), "Tất cả kênh", x => x, forceDefault);
     }
 
     function populateCompareScopeFilters() {
@@ -1854,9 +1907,13 @@
         records = allReportsByYear[cYear].records || [];
       }
 
-      fillSelect("compareDomain", [...new Set(records.map(r => r.domain).filter(Boolean))].sort(), "Tất cả Domain", x => x, false);
-      fillSelect("compareTeam", [...new Set(records.map(r => r.team).filter(Boolean))].sort(), "Tất cả Team", x => x, false);
-      fillSelect("compareAssignee", [...new Set(records.map(r => r.assignee).filter(Boolean))].sort(), "Tất cả nhân sự", x => x, false);
+      const masterDomains = masterData?.domains || [];
+      const masterTeams = masterData?.teams ? Object.keys(masterData.teams) : [];
+      const masterAssignees = masterData?.assignees || [];
+
+      fillSelect("compareDomain", getMasterOrFallbackList(masterDomains, records.map(r => r.domain).filter(Boolean)), "Tất cả Domain", x => x, false);
+      fillSelect("compareTeam", getMasterOrFallbackList(masterTeams, records.map(r => r.team).filter(Boolean)), "Tất cả Team", x => x, false);
+      fillSelect("compareAssignee", getMasterOrFallbackList(masterAssignees, records.map(r => r.assignee).filter(Boolean)), "Tất cả nhân sự", x => x, false);
     }
 
     function fillSelect(id, items, defaultLabel, labelFn = x => x, forceDefault = false) {
@@ -2469,7 +2526,11 @@
 
     function updatePriorityChart(data) {
       const counts = countBy(data, "priority");
-      const order = ["Critical", "Major", "Medium", "Minor"];
+      const baseOrder = (masterData && Array.isArray(masterData.priorities) && masterData.priorities.length > 0)
+        ? masterData.priorities
+        : ["Critical", "Major", "Medium", "Minor"];
+      const extraKeys = Object.keys(counts).filter(k => !baseOrder.includes(k));
+      const order = [...baseOrder, ...extraKeys];
       const labels = order.filter(k => counts[k] !== undefined);
       const colors = { Critical: "#243e72", Major: "#51504f", Medium: "#feefc8", Minor: "#bbc6dc" };
       renderChart("chartPriority", "pie", {
@@ -2649,8 +2710,7 @@
           ? Number(r.processing_days)
           : Math.max(1, Math.ceil((Number(r.duration_hours) || 0) / 24));
 
-        const teamName = String(r.team || "").toLowerCase();
-        const slaLimitDays = teamName.includes("code") ? 4 : 1;
+        const slaLimitDays = getSlaLimitDays(r.team);
         const overdueDays = Math.max(0, processingDays - slaLimitDays);
 
         return {
