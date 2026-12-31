@@ -924,6 +924,8 @@
 
     const ALLOWED_DOMAINS = ["@teko.vn", "@phongvu.vn"];
     const ROOT_ADMIN_EMAIL = "duc.hn@teko.vn";
+    const TICKET_BASE_URL = "https://ticket-management.teko.vn/tickets/"; // Thay bằng URL gốc thực tế nếu khác
+    const TICKET_URL_SUFFIX = "/process"; 
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -2744,9 +2746,9 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3">
-              <button type="button" data-alert-idx="${idx}" class="btn-open-ticket font-mono font-semibold text-sky-600 hover:underline transition">
-                #${r.id}
-              </button>
+             <a href="${TICKET_BASE_URL}${encodeURIComponent(r.id)}${TICKET_URL_SUFFIX}" target="_blank" rel="noopener noreferrer" class="font-mono font-semibold text-sky-600 hover:underline transition inline-flex items-center gap-0.5">
+                #${r.id} <span class="text-[10px]">↗</span>
+              </a>
             </td>
             <td class="py-2.5 px-3 text-slate-600">${r.created_at}</td>
             <td class="py-2.5 px-3">${maskSensitiveData(r.domain)}</td>
@@ -2758,12 +2760,7 @@
           </tr>`;
       }).join("");
 
-      tbody.querySelectorAll(".btn-open-ticket").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.getAttribute("data-alert-idx"));
-          openTicketDetailModal(displayedAlerts[idx]);
-        });
-      });
+
     }
 
     function countBy(arr, key) {
