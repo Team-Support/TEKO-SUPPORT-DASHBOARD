@@ -31,6 +31,37 @@
       animation: fadeInSmooth 0.25s ease-out forwards;
     }
 
+    /* Hiệu ứng trượt thu gọn / mở rộng khung Bộ lọc */
+    #filterBody {
+      overflow: hidden;
+      transition: max-height 0.35s ease, opacity 0.25s ease, margin-top 0.35s ease;
+      max-height: 800px;
+      opacity: 1;
+    }
+    #filterBody.is-collapsed {
+      max-height: 0 !important;
+      opacity: 0;
+      margin-top: 0 !important;
+      pointer-events: none;
+    }
+    #filterBody.overflow-visible-after {
+      overflow: visible;
+    }
+    #btnToggleFilterHeader svg {
+      transition: transform 0.3s ease;
+    }
+    #btnToggleFilterHeader.is-collapsed svg {
+      transform: rotate(180deg);
+    }
+    body.dark-mode #btnToggleFilterHeader {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode #btnToggleFilterHeader:hover {
+      background-color: #334155 !important;
+    }
+
     /* Toggle switch cho cấu hình hiển thị menu */
     .menu-toggle-input:checked + .menu-toggle-track {
       background-color: #243e72;
@@ -414,16 +445,30 @@
       <div id="viewOverview" class="hidden animate-fade-in">
         <!-- BỘ LỌC DỮ LIỆU -->
         <div class="card p-4 lg:p-5 mb-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+          <div id="filterHeaderBar" class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 cursor-pointer select-none">
             <div class="flex items-center gap-2">
               <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-sm font-bold border border-sky-100">🔍</span>
               <h3 class="text-sm font-bold text-slate-800">Bộ lọc dữ liệu báo cáo</h3>
             </div>
-            <span id="filterScopeHint" class="text-[11px] text-slate-500 font-medium">
-              Mức hiện tại: <strong class="text-sky-700">Tất cả các năm (Xem theo Năm)</strong>
-            </span>
+            <div class="flex items-center gap-2.5">
+              <span id="filterScopeHint" class="text-[11px] text-slate-500 font-medium">
+                Mức hiện tại: <strong class="text-sky-700">Tất cả các năm (Xem theo Năm)</strong>
+              </span>
+              <button
+                type="button"
+                id="btnToggleFilterHeader"
+                title="Thu gọn / Mở rộng bộ lọc"
+                aria-label="Thu gọn / Mở rộng bộ lọc"
+                class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 transition"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                </svg>
+              </button>
+            </div>
           </div>
 
+          <div id="filterBody" class="mt-4 overflow-visible-after">
           <form id="filterForm" autocomplete="off">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
               <div>
@@ -527,6 +572,7 @@
               </button>
             </div>
           </form>
+          </div>
         </div>
 
         <!-- HÀNG 1: 5 THẺ KPI -->
@@ -2886,6 +2932,36 @@
       sidebarEl.classList.toggle("collapsed", isSidebarCollapsed);
       setTimeout(() => { Object.values(charts).forEach(c => c && c.resize()); }, 260);
     });
+
+    // Thu gọn / Mở rộng khung Bộ lọc dữ liệu báo cáo
+    const filterBodyEl = document.getElementById("filterBody");
+    const filterHeaderBarEl = document.getElementById("filterHeaderBar");
+    const btnToggleFilterHeaderEl = document.getElementById("btnToggleFilterHeader");
+    let isFilterCollapsed = false;
+
+    function toggleFilterPanel() {
+      if (!filterBodyEl || !btnToggleFilterHeaderEl) return;
+      isFilterCollapsed = !isFilterCollapsed;
+      if (isFilterCollapsed) {
+        // Đóng dropdown Loại yêu cầu nếu đang mở
+        document.getElementById("reqTypeDropdownList")?.classList.add("hidden");
+        filterBodyEl.classList.remove("overflow-visible-after");
+        filterBodyEl.classList.add("is-collapsed");
+        btnToggleFilterHeaderEl.classList.add("is-collapsed");
+        filterHeaderBarEl?.classList.remove("pb-3", "border-b", "border-slate-100");
+      } else {
+        filterBodyEl.classList.remove("is-collapsed");
+        btnToggleFilterHeaderEl.classList.remove("is-collapsed");
+        filterHeaderBarEl?.classList.add("pb-3", "border-b", "border-slate-100");
+        // Mở overflow visible sau khi trượt xong để dropdown Loại yêu cầu không bị cắt
+        setTimeout(() => {
+          if (!isFilterCollapsed) filterBodyEl.classList.add("overflow-visible-after");
+        }, 360);
+      }
+      setTimeout(() => { Object.values(charts).forEach(c => c && c.resize()); }, 370);
+    }
+
+    filterHeaderBarEl?.addEventListener("click", () => toggleFilterPanel());
 
     document.getElementById("btnExportExcel").addEventListener("click", () => {
       if (currentUserRole !== "Admin") return;
