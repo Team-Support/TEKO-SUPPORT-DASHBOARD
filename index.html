@@ -558,11 +558,11 @@
           </div>
         </div>
 
-        <!-- HÀNG 2: BIỂU ĐỒ XU HƯỚNG (COMBO CHART) & NHÂN SỰ -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
-          <div class="card p-5 lg:col-span-7">
+        <!-- HÀNG 2: LƯỚI 3 CỘT (XU HƯỚNG | ĐỘ ƯU TIÊN | TRỄ SLA) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+          <div class="card p-5 flex flex-col">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 id="trendChartTitle" class="font-bold text-slate-700 text-sm">Xu hướng Sản lượng Ticket &amp; Ca trễ theo Năm</h3>
+              <h3 id="trendChartTitle" class="font-bold text-slate-700 text-sm">Xu hướng Sản lượng Ticket</h3>
               <div id="trendGranToggleGroup" class="hidden inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
                 <button type="button" data-trend-gran="week" class="btn-trend-gran px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-600 text-white shadow-sm transition">
                   Tuần
@@ -572,27 +572,38 @@
                 </button>
               </div>
             </div>
-            <div class="h-64"><canvas id="chartDailyTrend"></canvas></div>
+            <div class="h-60 flex-1"><canvas id="chartDailyTrend"></canvas></div>
           </div>
-          <div class="card p-5 lg:col-span-5">
-            <h3 class="font-bold text-slate-700 text-sm mb-3">Sản lượng xử lý theo Nhân sự</h3>
-            <div class="h-64"><canvas id="chartAssignee"></canvas></div>
+
+          <div class="card p-5 flex flex-col">
+            <h3 class="font-bold text-slate-700 text-sm mb-3">Phân bổ Độ ưu tiên</h3>
+            <div class="h-60 flex-1"><canvas id="chartPriority"></canvas></div>
+          </div>
+
+          <div class="card p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 id="slaLateChartTitle" class="font-bold text-slate-700 text-sm">Thống kê Trễ SLA (Fail)</h3>
+              <span id="slaLateChartBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">0 ca trễ</span>
+            </div>
+            <div class="h-60 flex-1"><canvas id="chartSlaLate"></canvas></div>
           </div>
         </div>
 
-        <!-- HÀNG 3: BIỂU ĐỒ DOMAIN, NHÓM YÊU CẦU & ƯU TIÊN -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
-          <div class="card p-5 lg:col-span-5">
+        <!-- HÀNG 3: LƯỚI 3 CỘT (DOMAIN | NHÓM YÊU CẦU | NHÂN SỰ) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+          <div class="card p-5 flex flex-col">
             <h3 class="font-bold text-slate-700 text-sm mb-3">Tỷ trọng theo Domain Support</h3>
-            <div class="h-60"><canvas id="chartDomain"></canvas></div>
+            <div class="h-60 flex-1"><canvas id="chartDomain"></canvas></div>
           </div>
-          <div class="card p-5 lg:col-span-4">
+
+          <div class="card p-5 flex flex-col">
             <h3 class="font-bold text-slate-700 text-sm mb-3">Nhóm loại yêu cầu</h3>
-            <div class="h-60"><canvas id="chartReqGroup"></canvas></div>
+            <div class="h-60 flex-1"><canvas id="chartReqGroup"></canvas></div>
           </div>
-          <div class="card p-5 lg:col-span-3">
-            <h3 class="font-bold text-slate-700 text-sm mb-3">Phân bổ Độ ưu tiên</h3>
-            <div class="h-60"><canvas id="chartPriority"></canvas></div>
+
+          <div class="card p-5 flex flex-col">
+            <h3 class="font-bold text-slate-700 text-sm mb-3">Sản lượng xử lý theo Nhân sự</h3>
+            <div class="h-60 flex-1"><canvas id="chartAssignee"></canvas></div>
           </div>
         </div>
 
@@ -924,8 +935,8 @@
 
     const ALLOWED_DOMAINS = ["@teko.vn", "@phongvu.vn"];
     const ROOT_ADMIN_EMAIL = "duc.hn@teko.vn";
-    const TICKET_BASE_URL = "https://ticket-management.teko.vn/tickets/"; // Thay bằng URL gốc thực tế nếu khác
-    const TICKET_URL_SUFFIX = "/process"; 
+    const TICKET_BASE_URL = "https://ticket-management.teko.vn/tickets/";
+    const TICKET_URL_SUFFIX = "/process";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -1405,22 +1416,30 @@
       const { year, month, week } = appliedFilters;
       const titleMap = {
         day: (year !== "ALL" && month !== "ALL" && week !== "ALL")
-          ? `Xu hướng Sản lượng Ticket & Ca trễ theo Ngày (Tuần ${week} - T${month}/${year})`
-          : "Xu hướng Sản lượng Ticket & Ca trễ theo Ngày",
+          ? `Sản lượng Ticket theo Ngày (T${week} - T${month}/${year})`
+          : "Xu hướng Sản lượng Ticket theo Ngày",
         week: (year !== "ALL" && month !== "ALL" && week !== "ALL")
-          ? `Xu hướng Sản lượng Ticket & Ca trễ Tuần ${week} - T${month}/${year}`
-          : "Xu hướng Sản lượng Ticket & Ca trễ theo Tuần",
+          ? `Sản lượng Ticket Tuần ${week} - T${month}/${year}`
+          : "Xu hướng Sản lượng Ticket theo Tuần",
         month: (year !== "ALL" && month !== "ALL")
-          ? `Xu hướng Sản lượng Ticket & Ca trễ Tháng ${month}/${year}`
+          ? `Sản lượng Ticket Tháng ${month}/${year}`
           : (year !== "ALL"
-            ? `Xu hướng Sản lượng Ticket & Ca trễ năm ${year}`
-            : "Xu hướng Sản lượng Ticket & Ca trễ theo Tháng"),
+            ? `Sản lượng Ticket năm ${year}`
+            : "Xu hướng Sản lượng Ticket theo Tháng"),
         year: (year !== "ALL")
-          ? `Xu hướng Sản lượng Ticket & Ca trễ năm ${year}`
-          : "Xu hướng Sản lượng Ticket & Ca trễ theo Năm"
+          ? `Sản lượng Ticket năm ${year}`
+          : "Xu hướng Sản lượng Ticket theo Năm"
+      };
+      const slaTitleMap = {
+        day: "Trễ SLA (Fail) theo Ngày",
+        week: "Trễ SLA (Fail) theo Tuần",
+        month: "Trễ SLA (Fail) theo Tháng",
+        year: "Trễ SLA (Fail) theo Năm"
       };
       const titleEl = document.getElementById("trendChartTitle");
       if (titleEl) titleEl.textContent = titleMap[gran] || titleMap.year;
+      const slaTitleEl = document.getElementById("slaLateChartTitle");
+      if (slaTitleEl) slaTitleEl.textContent = slaTitleMap[gran] || slaTitleMap.year;
     }
 
     const authLoadingScreen = document.getElementById("authLoadingScreen");
@@ -2219,7 +2238,10 @@
 
       const labels = orderedBuckets.map(b => b.label);
       const totalData = orderedBuckets.map(b => b.total);
-      const lateData = orderedBuckets.map(b => b.late > 0 ? b.late : null);
+      const lateData = orderedBuckets.map(b => b.late);
+      const totalLateCount = lateData.reduce((a, b) => a + b, 0);
+      const slaLateBadgeEl = document.getElementById("slaLateChartBadge");
+      if (slaLateBadgeEl) slaLateBadgeEl.textContent = `${totalLateCount.toLocaleString("vi-VN")} ca trễ`;
       const slaRateData = orderedBuckets.map(b => b.total > 0 ? Number((((b.total - b.late) / b.total) * 100).toFixed(1)) : null);
 
       const maxTotal = totalData.length > 0 ? Math.max(...totalData) : 0;
@@ -2266,19 +2288,6 @@
               categoryPercentage: isSinglePoint ? 0.35 : 0.8,
               barPercentage: isSinglePoint ? 0.85 : 0.9,
               order: 2
-            },
-            {
-              type: "bar",
-              label: "Trễ SLA (Fail)",
-              data: lateData,
-              yAxisID: "y",
-              backgroundColor: "#ef4444",
-              borderRadius: 5,
-              maxBarThickness: isSinglePoint ? 44 : 32,
-              categoryPercentage: isSinglePoint ? 0.35 : 0.8,
-              barPercentage: isSinglePoint ? 0.85 : 0.9,
-              minBarLength: 16,
-              order: 3
             }
           ]
         },
@@ -2332,6 +2341,62 @@
                 callback: (value) => `${value}%`
               },
               grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+
+      // Biểu đồ cột riêng: Thống kê Trễ SLA (Fail)
+      if (charts["chartSlaLate"]) charts["chartSlaLate"].destroy();
+      const maxLate = lateData.length > 0 ? Math.max(...lateData) : 0;
+      const suggestedLateMax = maxLate > 0 ? Math.ceil(maxLate * 1.2) : 5;
+      const ctxLate = document.getElementById("chartSlaLate").getContext("2d");
+      charts["chartSlaLate"] = new Chart(ctxLate, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Trễ SLA (Fail)",
+              data: lateData,
+              backgroundColor: "#ef4444",
+              borderRadius: 5,
+              maxBarThickness: 36,
+              categoryPercentage: isSinglePoint ? 0.4 : 0.75,
+              barPercentage: 0.85
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          devicePixelRatio: Math.max(window.devicePixelRatio || 1, 2),
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: {
+                boxWidth: 13,
+                padding: 16,
+                color: textColor,
+                font: { size: 12, weight: "700", family: "'Inter', system-ui, sans-serif" }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) => `Trễ SLA (Fail): ${context.parsed.y || 0} ticket`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: textColor, font: { size: 11, weight: "600" } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: suggestedLateMax,
+              ticks: { color: textColor, font: { size: 11, weight: "600" }, precision: 0 },
+              grid: { color: gridColor }
             }
           }
         }
@@ -2746,7 +2811,7 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3">
-             <a href="${TICKET_BASE_URL}${encodeURIComponent(r.id)}${TICKET_URL_SUFFIX}" target="_blank" rel="noopener noreferrer" class="font-mono font-semibold text-sky-600 hover:underline transition inline-flex items-center gap-0.5">
+              <a href="${TICKET_BASE_URL}${encodeURIComponent(r.id)}${TICKET_URL_SUFFIX}" target="_blank" rel="noopener noreferrer" class="font-mono font-semibold text-sky-600 hover:underline transition inline-flex items-center gap-0.5">
                 #${r.id} <span class="text-[10px]">↗</span>
               </a>
             </td>
