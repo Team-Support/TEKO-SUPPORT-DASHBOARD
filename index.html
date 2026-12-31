@@ -2641,12 +2641,37 @@
       });
     }
 
+    // ================= CHE THÔNG TIN NHẠY CẢM (SĐT, EMAIL) =================
+    function maskSensitiveData(input) {
+      if (input === null || input === undefined) return "";
+      let text = String(input);
+
+      // Che số điện thoại Việt Nam (bắt đầu bằng 0 hoặc +84/84, tổng 9-11 chữ số)
+      // Ví dụ: 0912345678 -> 091****678, +84912345678 -> +84****678
+      text = text.replace(/(\+?84|0)(?:\s?|-?\.?)(?:\d[\s\-\.]?){8,9}\d/g, (match) => {
+        const digits = match.replace(/[^\d+]/g, "");
+        if (digits.length < 9) return match;
+        const prefixLen = digits.startsWith("+84") ? 3 : 3;
+        const suffixLen = 3;
+        const maskLen = Math.max(3, digits.length - prefixLen - suffixLen);
+        return digits.slice(0, prefixLen) + "*".repeat(maskLen) + digits.slice(-suffixLen);
+      });
+
+      // Che email (ví dụ: nguyenvana@gmail.com -> ng***@gmail.com)
+      text = text.replace(/([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g, (match, user, domain) => {
+        if (user.length <= 2) return "*".repeat(user.length) + "@" + domain;
+        return user.slice(0, 2) + "***@" + domain;
+      });
+
+      return text;
+    }
+
     // ================= POPUP CHI TIẾT TICKET =================
     function openTicketDetailModal(record) {
       if (!record) return;
       const modal = document.getElementById("ticketDetailModal");
       document.getElementById("modalTicketId").textContent = `#${record.id || "--"}`;
-      document.getElementById("modalTicketSub").textContent = `${record.domain || "Không rõ Domain"} • ${record.team || "Không rõ Team"}`;
+      document.getElementById("modalTicketSub").textContent = maskSensitiveData(`${record.domain || "Không rõ Domain"} • ${record.team || "Không rõ Team"}`);
 
       const slaBadge = record.sla_status === "Fail"
         ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">Fail (Trễ SLA)</span>`
@@ -2679,7 +2704,7 @@
       grid.innerHTML = fields.map(f => `
         <div class="detail-box bg-slate-50 border border-slate-200 rounded-xl p-3">
           <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">${f.label}</div>
-          <div class="mt-1 font-semibold text-slate-800 break-words">${f.isHtml ? f.value : String(f.value)}</div>
+          <div class="mt-1 font-semibold text-slate-800 break-words">${f.isHtml ? f.value : maskSensitiveData(String(f.value))}</div>
         </div>
       `).join("");
 
@@ -2724,8 +2749,8 @@
               </button>
             </td>
             <td class="py-2.5 px-3 text-slate-600">${r.created_at}</td>
-            <td class="py-2.5 px-3">${r.domain}</td>
-            <td class="py-2.5 px-3 font-medium">${r.assignee}</td>
+            <td class="py-2.5 px-3">${maskSensitiveData(r.domain)}</td>
+            <td class="py-2.5 px-3 font-medium">${maskSensitiveData(r.assignee)}</td>
             <td class="py-2.5 px-3">${r.priority}</td>
             <td class="py-2.5 px-3">${statusBadge}</td>
             <td class="py-2.5 px-3 font-mono">${r.duration_str || "--"}</td>
@@ -2819,7 +2844,7 @@
           "STT": index + 1, "Mã Ticket (ID)": r.id, "Năm": r._year || "", "Thời điểm tạo": r.created_at, "Ngày tạo": r.date,
           "Tháng": r.month, "Tuần": getIsoWeekInfo(r).key, "Domain": r.domain, "Kênh": r.channel, "Trạng thái": r.status,
           "Team": r.team, "Người xử lý": r.assignee, "Độ ưu tiên": r.priority,
-          "Nhóm loại yêu cầu": r.req_group, "Loại yêu cầu": r.req_type,
+          "Nhóm loại yêu cầu": maskSensitiveData(r.req_group), "Loại yêu cầu": maskSensitiveData(r.req_type),
           "Ngày triển khai": r.deployed_at, "Tổng thời gian xử lý": r.duration_str,
           "Số ngày xử lý": processingDays, "Hạn xử lý (SLA)": r.due_at,
           "Đánh giá SLA": r.sla_status, "Số ngày trễ hẹn": overdueDays
